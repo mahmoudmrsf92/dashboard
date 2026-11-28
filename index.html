@@ -542,15 +542,14 @@ body.dark .note{background:#0d211c;color:var(--ink)}
           <label class="field">أساس الاحتساب
             <select id="inv-basis">
               <option value="all">كل حركات الدائن (فواتير + تسويات)</option>
-              <option value="appoc">فواتير المشتريات المسجلة فقط (APPOC + Veninv)</option>
+              <option value="appoc" selected>المشتريات المسجلة صافي (APPOC + Veninv − APCHV/مرتجعات)</option>
             </select>
           </label>
         </div>
       </div>
       <div class="note">
         <b>كل حركات الدائن:</b> أي حركة زوّدت رصيد المورد بعملته (فواتير الشراء + أي قيود تسوية زي فروق العملة أو تصحيحات)، ما عدا الرصيد الافتتاحي.<br>
-        <b>فواتير المشتريات المسجلة فقط:</b> فواتير الشراء الفعلية بس — قيود APPOC (فواتير أوامر الشراء) و Veninv (فواتير الموردين المباشرة)، من غير أي تسويات — ده اللي يعبّر عن قيمة المشتريات الحقيقية.
-        لو الرقمين متساويين يبقى مفيش تسويات على المورد في الفترة دي.
+        <b>المشتريات المسجلة صافي:</b> فواتير الشراء الفعلية APPOC و Veninv، بعد خصم قيود APCHV ومرتجعات/خصومات Veninv الموجبة — ده اللي يعبّر عن إجمالي المشتريات الحقيقي، من غير تسويات GL.
       </div>
       <div class="panel"><div id="inv-table-area"></div></div>
     </div>
@@ -572,14 +571,14 @@ body.dark .note{background:#0d211c;color:var(--ink)}
           <label class="field">أساس الاحتساب
             <select id="pay-basis">
               <option value="all">كل حركات المدين (سداد + تسويات)</option>
-              <option value="vendpay">المدفوعات المسجلة فقط (Vendpay + شيكات Vcheck)</option>
+              <option value="vendpay" selected>المدفوعات المسجلة صافي (Vendpay + Vcheck − شيكات مرتدة)</option>
             </select>
           </label>
         </div>
       </div>
       <div class="note">
         <b>كل حركات المدين:</b> أي حركة قلّلت رصيد المورد بعملته (مدفوعات + تسويات زي فروق العملة أو المرتجعات أو التصحيحات)، ما عدا الرصيد الافتتاحي.<br>
-        <b>المدفوعات المسجلة فقط:</b> الدفعات الفعلية للمورد بس — قيود Vendpay (تحويلات/نقدي) و Vcheck (شيكات)، من غير التسويات.
+        <b>المدفوعات المسجلة صافي:</b> الدفعات الفعلية للمورد بس — قيود Vendpay (تحويلات/نقدي) و Vcheck (شيكات) بعد خصم الشيكات المرتدة، من غير التسويات.
       </div>
       <div class="panel"><div id="pay-table-area"></div></div>
     </div>
@@ -601,7 +600,7 @@ body.dark .note{background:#0d211c;color:var(--ink)}
           <label class="field">أساس الاحتساب
             <select id="ip-basis">
               <option value="all">كل الحركات (فواتير ومدفوعات + تسويات)</option>
-              <option value="reg">المسجل فقط (فواتير APPOC/Veninv ومدفوعات Vendpay/Vcheck)</option>
+              <option value="reg" selected>المسجل صافي (مشتريات APPOC/Veninv/APCHV ومدفوعات Vendpay/Vcheck)</option>
             </select>
           </label>
         </div>
@@ -2281,26 +2280,48 @@ function buildMonthlyReport(kind, basis, onlyVendor){
   const codes = allVendorCodes().filter(c=>vendorRows(c).length>0 && (!onlyVendor || c===onlyVendor));
   const out = [];
   codes.forEach(code=>{
-    const currency = detectVendorCurrency(code);
-    const rows = vendorRows(code).filter(r=>!isOpeningRow(r) && r.currency===currency);
+    const vendorCurrency = detectVendorCurrency(code);
+    const rows = vendorRows(code).filter(r=>!isOpeningRow(r));
     const filtered = rows.filter(r=>{
-      if(kind==='invoice' && r.amtNative>=0) return false;
-      if(kind==='payment' && r.amtNative<0) return false;
-      if(basis==='appoc' && !/^(appoc|veninv)/i.test(r.voucher||'')) return false;
-      if(basis==='vendpay' && !/^(vendpay|vcheck)/i.test(r.voucher||'')) return false;
+      const voucher = r.voucher || '';
+      if(kind==='invoice'){
+        if(basis==='appoc') return /^(appoc|veninv|apchv)/i.test(voucher);
+        return r.amtNative<0;
+      }
+      if(kind==='payment'){
+        if(basis==='vendpay') return (/^vendpay/i.test(voucher) && r.amtNative>=0) || /^vcheck/i.test(voucher);
+        return r.amtNative>=0;
+      }
       return true;
     });
     const byMonth = {};
     filtered.forEach(r=>{
       const mk = monthKey(r.dateStr);
       if(!mk) return;
-      byMonth[mk] = byMonth[mk] || {count:0, native:0, egp:0};
-      byMonth[mk].count += 1;
-      byMonth[mk].native += Math.abs(r.amtNative);
-      byMonth[mk].egp += Math.abs(r.amtEgp);
+      const currency = String(r.currency || vendorCurrency || 'EGP').trim().toUpperCase() || 'EGP';
+      const key = mk+'|'+currency;
+      byMonth[key] = byMonth[key] || {month:mk, currency, count:0, native:0, egp:0};
+      let nativeVal = Math.abs(r.amtNative);
+      let egpVal = Math.abs(r.amtEgp);
+      let countIt = true;
+      if(kind==='invoice' && basis==='appoc'){
+        // Net registered purchases: purchase credits are positive value; APCHV and positive
+        // VENINV rows are credit notes / returns / discounts and reduce purchases.
+        nativeVal = -r.amtNative;
+        egpVal = -r.amtEgp;
+        countIt = nativeVal>0;
+      } else if(kind==='payment' && basis==='vendpay'){
+        // Net registered payments: returned VCHECK rows are negative and reduce payments.
+        nativeVal = r.amtNative;
+        egpVal = r.amtEgp;
+        countIt = nativeVal>0;
+      }
+      byMonth[key].count += countIt ? 1 : 0;
+      byMonth[key].native += nativeVal;
+      byMonth[key].egp += egpVal;
     });
-    Object.keys(byMonth).forEach(mk=>{
-      out.push({code, name: vendorName(code), currency, month: mk, ...byMonth[mk]});
+    Object.values(byMonth).forEach(v=>{
+      out.push({code, name: vendorName(code), currency: v.currency, month: v.month, count: v.count, native: v.native, egp: v.egp});
     });
   });
   return out;
@@ -2413,7 +2434,7 @@ function buildInvPayReport(basis, onlyVendor){
   const inv = buildMonthlyReport('invoice', basis==='reg' ? 'appoc' : 'all', onlyVendor);
   const pay = buildMonthlyReport('payment', basis==='reg' ? 'vendpay' : 'all', onlyVendor);
   const m = {};
-  const get = r=> m[r.code+'|'+r.month] = m[r.code+'|'+r.month] ||
+  const get = r=> m[r.code+'|'+r.month+'|'+r.currency] = m[r.code+'|'+r.month+'|'+r.currency] ||
     {code:r.code, name:r.name, currency:r.currency, month:r.month, invCount:0, invNative:0, invEgp:0, payCount:0, payNative:0, payEgp:0};
   inv.forEach(r=>{ const x=get(r); x.invCount=r.count; x.invNative=r.native; x.invEgp=r.egp; });
   pay.forEach(r=>{ const x=get(r); x.payCount=r.count; x.payNative=r.native; x.payEgp=r.egp; });
