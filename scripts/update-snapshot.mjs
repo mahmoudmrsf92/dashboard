@@ -157,9 +157,8 @@ function buildPayload(buffer, preserved, meta){
 function deriveKey(password, salt, iter){
   return crypto.pbkdf2Sync(password, salt, iter, 32, 'sha256');
 }
-function encryptPayload(payload, password, saltB64){
+function encryptPayload(payload, key, saltB64){
   const salt = saltB64 ? Buffer.from(saltB64, 'base64') : crypto.randomBytes(16);
-  const key = deriveKey(password, salt, KDF_ITER);
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
   const ct = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final(), cipher.getAuthTag()]);
@@ -167,11 +166,9 @@ function encryptPayload(payload, password, saltB64){
     enc:{alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter:KDF_ITER, salt:salt.toString('base64'), iv:iv.toString('base64')},
     ct: ct.toString('base64') };
 }
-function decryptWrapper(wrapper, password){
+function decryptWrapper(wrapper, key){
   if(!wrapper || !wrapper.ct) return null;
-  const salt = Buffer.from(wrapper.enc.salt, 'base64');
   const iv = Buffer.from(wrapper.enc.iv, 'base64');
-  const key = deriveKey(password, salt, wrapper.enc.iter || KDF_ITER);
   const data = Buffer.from(wrapper.ct, 'base64');
   const tag = data.subarray(data.length-16);
   const ct = data.subarray(0, data.length-16);
@@ -189,19 +186,34 @@ async function main(){
   if(process.env.LOCAL_XLSX){
     const buffer = fs.readFileSync(process.env.LOCAL_XLSX);
     const payload = buildPayload(buffer, {}, {fileName:'local-test.xlsx', driveFileId:DRIVE_FILE_ID, driveStamp:'local'});
-    const wrapper = encryptPayload(payload, SNAPSHOT_PASSWORD || 'local-test-password', null);
-    const roundTrip = decryptWrapper(wrapper, SNAPSHOT_PASSWORD || 'local-test-password');
+    const testKey = deriveKey(SNAPSHOT_PASSWORD || 'local-test-password', crypto.randomBytes(16), KDF_ITER);
+    const wrapper = encryptPayload(payload, testKey, null);
+    const roundTrip = decryptWrapper(wrapper, testKey);
     console.log(JSON.stringify({rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount, roundTripRows: roundTrip.tx.length}));
     return;
   }
   if(!ACCESS_TOKEN) throw new Error('GOOGLE_ACCESS_TOKEN is missing');
   if(!SNAPSHOT_FILE_ID) throw new Error('SNAPSHOT_FILE_ID is missing');
-  if(!SNAPSHOT_PASSWORD) throw new Error('SNAPSHOT_PASSWORD is missing');
   const snapRes = await driveFetch('/drive/v3/files/'+encodeURIComponent(SNAPSHOT_FILE_ID)+'?alt=media');
   const current = await snapRes.json();
   if(current.emergencyWiped && !FORCE){ console.log('Emergency wipe is active; skipping automatic update.'); return; }
+  let key, saltB64;
+  if(SNAPSHOT_PASSWORD){
+    saltB64 = (current.enc && current.enc.salt) || crypto.randomBytes(16).toString('base64');
+    key = deriveKey(SNAPSHOT_PASSWORD, Buffer.from(saltB64, 'base64'), (current.enc && current.enc.iter) || KDF_ITER);
+  } else {
+    const q = encodeURIComponent("name='vendor-statements-updater-key.json' and trashed=false");
+    const listRes = await driveFetch('/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=5&spaces=drive');
+    const list = await listRes.json();
+    if(!list.files || !list.files.length) throw new Error('Updater key file is missing; publish the encrypted snapshot once from the dashboard');
+    const keyRes = await driveFetch('/drive/v3/files/'+encodeURIComponent(list.files[0].id)+'?alt=media');
+    const keyFile = await keyRes.json();
+    key = Buffer.from(keyFile.key || '', 'base64');
+    saltB64 = keyFile.salt || (current.enc && current.enc.salt);
+    if(key.length !== 32 || !saltB64) throw new Error('Updater key file is invalid');
+  }
   let preserved = null;
-  if(current.ct){ preserved = decryptWrapper(current, SNAPSHOT_PASSWORD); }
+  if(current.ct){ preserved = decryptWrapper(current, key); }
   const metaRes = await driveFetch('/drive/v3/files/'+encodeURIComponent(DRIVE_FILE_ID)+'?fields=id,name,mimeType,modifiedTime,createdTime,trashed');
   const meta = await metaRes.json();
   if(meta.trashed) throw new Error('Source sheet is trashed');
@@ -211,7 +223,7 @@ async function main(){
   const dlRes = await driveFetch(native ? '/drive/v3/files/'+encodeURIComponent(meta.id)+'/export?mimeType='+encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') : '/drive/v3/files/'+encodeURIComponent(meta.id)+'?alt=media');
   const buffer = Buffer.from(await dlRes.arrayBuffer());
   const payload = buildPayload(buffer, preserved, {fileName: meta.name || 'حركات الموردين', driveFileId: meta.id, driveStamp: stamp});
-  const wrapper = encryptPayload(payload, SNAPSHOT_PASSWORD, current.enc && current.enc.salt);
+  const wrapper = encryptPayload(payload, key, saltB64);
   await driveFetch('/upload/drive/v3/files/'+encodeURIComponent(SNAPSHOT_FILE_ID)+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(wrapper)});
   console.log(JSON.stringify({updated:true, rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount}));
 }
