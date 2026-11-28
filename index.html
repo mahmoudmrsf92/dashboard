@@ -362,7 +362,6 @@ body.dark .note{background:#0d211c;color:var(--ink)}
       <button data-page="invpay"><span class="ic">☰</span> فواتير ومسدد معًا</button>
       <button data-page="backup"><span class="ic">☰</span> نسخة احتياطية</button>
     </nav>
-    <button class="lock-btn lock-tools" id="btnLockNow" title="اقفل الأداة على الجهاز ده">🔒 قفل</button>
     <button class="lock-btn" id="themeToggle" type="button" aria-label="تبديل الوضع الليلي">🌙 الوضع الليلي</button>
     <div class="sidebar-foot">البيانات محمية بصلاحيات Google Drive — العرض للمشاهدين، والتحكم الكامل للمالك.</div>
   </div>
@@ -402,10 +401,11 @@ body.dark .note{background:#0d211c;color:var(--ink)}
       <div class="panel" id="drivePanel" style="border-color:var(--brand)">
         <h2>تحديث تلقائي من Google Drive</h2>
         <p class="muted" style="margin-top:-6px;font-size:12.5px">
-          الأداة مربوطة بشيت <b>"حركات الموردين"</b> على الدرايف (اللي بيتحدث من AX مرتين في اليوم). بعد تسجيل الدخول بـ Google، الأداة تقرا الشيت حسب صلاحيات Drive وبتفحصه كل 5 دقايق وهي مفتوحة: المالك له تحكم كامل، واللي معاه صلاحية View يشوف الكشوف والتقارير بس من غير حذف أو تعديل.
+          الأداة مربوطة بشيت <b>"حركات الموردين"</b> على الدرايف (اللي بيتحدث من AX مرتين في اليوم). المالك يسجل دخوله بـ Google لقراءة الشيت ونشر نسخة مشفرة بالباسوورد، واللي يستلم اللينك يدخل بالباسوورد بس ويشوف الكشوف والتقارير من غير حذف أو تعديل.
         </p>
         <div id="driveStatus" class="note">لسه ما اتفحصش.</div>
         <button class="btn" id="btnDriveSync">تسجيل الدخول بـ Google</button>
+        <button class="btn secondary writer-only" id="btnPublishSnapshot">نشر نسخة مشفرة بالباسوورد</button>
       </div>
       <div class="panel writer-only">
         <h2>رفع ملف يدوي</h2>
@@ -616,9 +616,9 @@ body.dark .note{background:#0d211c;color:var(--ink)}
         <div><h1>نسخة احتياطية واسترجاع</h1><p>احفظ كل البيانات (الحركات + دليل الموردين + قيود المحاكاة) في ملف واحد، واسترجعها وقت الحاجة</p></div>
       </div>
 
-      <div class="panel" style="border-color:var(--brand)">
+      <div class="panel writer-only" style="border-color:var(--brand)">
         <h2>نسخة ثابتة كملف (OneDrive / Google Drive)</h2>
-        <div class="note good">مش محتاج الخطوة دي لو هتبعت لينك الصفحة نفسها — اللينك دلوقتي بيعرض نفس البيانات لأي حد بيفتحه وبيتحدث تلقائيًا مع كل استيراد. الملف ده بس لو محتاج نسخة تشتغل من غير اللينك.</div>
+        <div class="note good">مش محتاج الخطوة دي لو هتبعت لينك الصفحة نفسها — اللي يستلم اللينك بيسجل دخوله بـ Google ويشوف البيانات حسب صلاحيات Drive، والصفحة بتتحدث تلقائيًا من الشيت. الملف ده بس لو محتاج نسخة تشتغل من غير اللينك، وخلي بالك إنه بيخرج بره صلاحيات Drive.</div>
         <p class="muted" style="font-size:12.5px">
           بما إن الأجهزة عندكم شغالة على OneDrive أو Google Drive بس، أسهل طريقة تشارك بيها الفريق هي إنك
           تصدّر <b>نسخة كاملة من الأداة نفسها ومعاها بيانات اليوم مدمجة جواها</b> في ملف واحد، وترفعه (أو تستبدل
@@ -636,7 +636,7 @@ body.dark .note{background:#0d211c;color:var(--ink)}
       </div>
 
       <div class="grid cols-2">
-        <div class="panel">
+        <div class="panel writer-only">
           <h2>أخذ نسخة احتياطية (بيانات فقط)</h2>
           <p class="muted" style="font-size:12.5px">يتم تنزيل ملف JSON يحتوي كل البيانات الحالية فقط (بدون الأداة نفسها) — لاستخدامه مع نسخة تانية من الأداة موجودة بالفعل عند شخص آخر.</p>
           <button class="btn secondary" id="btnBackup">تنزيل نسخة احتياطية (JSON)</button>
@@ -650,15 +650,10 @@ body.dark .note{background:#0d211c;color:var(--ink)}
           </div>
         </div>
       </div>
-      <div class="panel writer-only pw-panel">
-        <h2>باسوورد الأداة</h2>
-        <p class="muted" style="font-size:12.5px">البيانات المشتركة متشفّرة بالباسوورد. لو غيّرته، كل اللي معاهم اللينك هيحتاجوا الباسوورد الجديد. زرار "قفل" في القائمة بيقفل الأداة على جهازك ويطلب الباسوورد تاني.</p>
-        <button class="btn secondary" id="btnChangePw">تغيير الباسوورد</button>
-      </div>
-      <div class="panel writer-only">
-        <h2>تفريغ كامل</h2>
-        <p class="muted" style="font-size:12.5px">حذف كل البيانات نهائيًا من النسخة المشتركة (هتختفي عند كل اللي معاهم اللينك) — يفضّل أخذ نسخة احتياطية أولًا.</p>
-        <button class="btn danger" id="btnWipe">حذف كل البيانات</button>
+      <div class="panel writer-only" style="border-color:#b3261e">
+        <h2>زر طوارئ — مسح بيانات الأداة</h2>
+        <p class="muted" style="font-size:12.5px">للمالك فقط: بيمسح بيانات الأداة عند كل من معه الرابط وبيوقف العرض حتى تعيد الاستيراد بنفسك من Google Drive. ملف الشيت المصدر على Drive مش بيتمسح ولا بتتغير صلاحياته. هيتطلب تأكيد وكتابة "مسح".</p>
+        <button class="btn danger" id="btnEmergencyWipe">زر طوارئ — مسح كل شيء</button>
       </div>
     </div>
 
@@ -754,6 +749,7 @@ function saveState(kind){
     if(!CLOUD.ready || !CLOUD.key){ toast('لم يتم الحفظ في النسخة المشتركة — افتح الأداة بالباسوورد الأول', true); return Promise.resolve(false); }
     return cloudPush();
   }
+  if(CLOUD.canWrite && !CLOUD.embedded && typeof DRIVE!=='undefined' && DRIVE.accessToken){ return driveSaveSharedState(); }
   return Promise.resolve(true);
 }
 
@@ -768,7 +764,7 @@ const CLOUD = { db:null, canWrite:false, embedded:false, version:null, chunkCoun
   key:null, salt:null, state:null, running:false, dirty:false };
 const TX_FIELDS = ['vendor','voucher','dateStr','invoice','desc','currency','amtNative','amtEgp'];
 const CT_SLICE = 190000;
-const KDF_ITER = 250000;
+const KDF_ITER = 600000;
 const KEY_STORE = 'vendorStatements_key';
 const TE = new TextEncoder(), TD = new TextDecoder();
 
@@ -913,7 +909,8 @@ function showLock(mode, opts){
   L('lockPw2Wrap').style.display = (mode==='set'||mode==='change') ? 'flex' : 'none';
   L('lockPw').setAttribute('autocomplete', mode==='unlock' ? 'current-password' : 'new-password');
   L('lockSubmit').textContent = mode==='unlock' ? 'فتح' : 'حفظ الباسوورد';
-  L('lockCancel').style.display = mode==='change' ? '' : 'none';
+  L('lockCancel').style.display = (mode==='change'||mode==='unlock') ? '' : 'none';
+  L('lockCancel').textContent = mode==='unlock' ? 'دخول المالك بـ Google' : 'إلغاء';
   if(needPw) setTimeout(()=>{ try{ L('lockPw').focus(); }catch(e){} }, 50);
   return new Promise(res=>{ LOCK_RESOLVE = res; });
 }
@@ -932,7 +929,7 @@ async function onLockSubmit(e){
   const btn = document.getElementById('lockSubmit');
   if(!pw){ lockError('اكتب الباسوورد'); return; }
   if(LOCK_MODE==='set' || LOCK_MODE==='change'){
-    if(pw.length < 6){ lockError('الباسوورد لازم يكون 6 حروف أو أرقام على الأقل'); return; }
+    if(pw.length < 8){ lockError('الباسوورد لازم يكون 8 حروف أو أرقام على الأقل'); return; }
     if(pw!==pw2){ lockError('الباسوورد والتأكيد مش متطابقين'); return; }
   }
   btn.disabled = true; const oldTxt = btn.textContent; btn.textContent = 'لحظة...';
@@ -940,9 +937,12 @@ async function onLockSubmit(e){
     if(LOCK_MODE==='unlock'){
       const st = CLOUD.state;
       const key = await deriveKey(pw, unb64(st.enc.salt), st.enc.iter||KDF_ITER);
-      const ok = await loadEncrypted(st, key);
-      if(!ok){ lockError('البيانات بتتحدث دلوقتي — جرّب تاني بعد ثواني'); return; }
-      CLOUD.key = key; CLOUD.salt = st.enc.salt;
+      if(st && st.ct){ await decryptSnapshot(st, key); }
+      else {
+        const ok = await loadEncrypted(st, key);
+        if(!ok){ lockError('البيانات بتتحدث دلوقتي — جرّب تاني بعد ثواني'); return; }
+      }
+      CLOUD.key = key; CLOUD.salt = st.enc.salt; CLOUD.ready = true;
       if(remember) await rememberKey(key, st.enc.salt); else forgetKey();
       LOCK_RESOLVE && LOCK_RESOLVE(true);
     } else {
@@ -950,9 +950,11 @@ async function onLockSubmit(e){
       const saltB64 = b64(salt);
       const key = await deriveKey(pw, salt, KDF_ITER);
       CLOUD.key = key; CLOUD.salt = saltB64;
-      await cloudPushNow();
+      const ok = await publishEncryptedSnapshot();
+      if(!ok){ lockError('تعذر نشر النسخة المشفرة على Drive'); return; }
+      CLOUD.ready = true;
       if(remember) await rememberKey(key, saltB64); else forgetKey();
-      toast(LOCK_MODE==='change' ? 'تم تغيير الباسوورد' : 'تم تفعيل الحماية وتشفير البيانات');
+      toast(LOCK_MODE==='change' ? 'تم تغيير الباسوورد ونشر النسخة المشفرة' : 'تم تفعيل الحماية ونشر النسخة المشفرة');
       LOCK_RESOLVE && LOCK_RESOLVE(true);
     }
   }catch(err){
@@ -966,9 +968,9 @@ async function onLockSubmit(e){
 async function initCloud(){
   const L = id=>document.getElementById(id);
   L('lockForm').addEventListener('submit', onLockSubmit);
-  L('lockCancel').addEventListener('click', ()=>{ hideLock(); LOCK_RESOLVE && LOCK_RESOLVE(false); });
-  L('btnLockNow').addEventListener('click', ()=>{ forgetKey(); location.reload(); });
-  L('btnChangePw').addEventListener('click', async ()=>{
+  L('lockCancel').addEventListener('click', ()=>{ const wasUnlock = LOCK_MODE==='unlock'; hideLock(); LOCK_RESOLVE && LOCK_RESOLVE(false); if(wasUnlock){ const b=document.querySelector('#navlist button[data-page="import"]'); if(b) b.click(); initDriveSync(); } });
+  const lockNowBtn = L('btnLockNow'); if(lockNowBtn) lockNowBtn.addEventListener('click', ()=>{ forgetKey(); location.reload(); });
+  const changePwBtn = L('btnChangePw'); if(changePwBtn) changePwBtn.addEventListener('click', async ()=>{
     if(!CLOUD.canWrite || !CLOUD.key) return;
     const oldKey = CLOUD.key, oldSalt = CLOUD.salt;
     const ok = await showLock('change');
@@ -976,9 +978,9 @@ async function initCloud(){
     hideLock();
   });
 
-  const localMode = ()=>{ hideLock(); CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); setCloudStatus('','سجل دخولك بـ Google عشان تظهر البيانات حسب صلاحياتك على Drive.'); };
+  const localMode = ()=>{ hideLock(); CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); setCloudStatus('','المالك يسجل دخوله بـ Google وينشر النسخة المشفرة بالباسوورد.'); };
   if(CLOUD.embedded){ hideLock(); document.body.classList.add('localmode'); setCloudStatus('','نسخة مشاركة ثابتة (بيانات مدمجة في الملف).'); return; }
-  localMode(); initDriveSync(); return;
+  document.body.classList.add('localmode','readonly'); initDriveSync(); initSnapshotViewer().then(ok=>{ if(!ok) localMode(); }); return;
   let db=null, user=null;
   try{ [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); }catch(e){}
   if(!db){ localMode(); return; }
@@ -1371,11 +1373,13 @@ document.getElementById('btnImport').addEventListener('click', ()=>{
    viewers never call Drive, they just receive the encrypted shared copy.
 ========================================================================= */
 const GOOGLE_CLIENT_ID = '885602406757-hoeim3figg2nl547un734vb45ff3cnq6.apps.googleusercontent.com';
+const GOOGLE_API_KEY = '';
 const GOOGLE_SCOPES = 'openid email https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
 const OWNER_EMAILS = ['mahmoudmrsf92@gmail.com'];
 const DRIVE_FILE_ID = '1lelsMfa8Ne39NP1-dhXkT_wTYQnfhXX0';
 const DRIVE_FILE_NAME = 'حركات الموردين';
 const DRIVE_STATE_FILE_NAME = 'vendor-statements-state.json';
+const DRIVE_STATE_FILE_ID = ''; // Fill with the state file ID once the owner creates it, so link viewers can read it directly by ID.
 const DRIVE_POLL_MS = 5*60*1000;
 const DRIVE = { tokenClient:null, accessToken:null, userEmail:null, stateFileId:null, busy:false, timer:null, lastCheck:null, lastFile:null, state:'idle', msg:'', emergencyWiped:false };
 
@@ -1398,10 +1402,16 @@ function driveErrorText(e){ if(e&&e.status===401) return 'جلسة Google انت
 async function driveApi(path, opts){ opts=opts||{}; const res=await fetch('https://www.googleapis.com'+path,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+DRIVE.accessToken}}); if(!res.ok){ let msg='HTTP '+res.status; try{ const j=await res.json(); msg=(j.error&&j.error.message)||msg; }catch(_){} const err=new Error(msg); err.status=res.status; throw err; } return res; }
 function setEditorMode(isEditor){ CLOUD.canWrite=!!isEditor; document.body.classList.toggle('readonly',!isEditor); setCloudStatus(isEditor?'good':'', isEditor?'وضع المالك — صلاحيات كاملة داخل الأداة.':'نسخة عرض فقط — البيانات لا يمكن حذفها أو تعديلها من هنا.'); const b=document.getElementById('btnDriveSync'); if(b) b.textContent=DRIVE.accessToken?'تحديث من الدرايف الآن':'تسجيل الدخول بـ Google'; }
 async function driveFetchUser(){ const res=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+DRIVE.accessToken}}); if(res.ok){ const u=await res.json(); DRIVE.userEmail=(u.email||'').toLowerCase(); } }
-async function driveFindStateFile(){ const q=encodeURIComponent("name='"+DRIVE_STATE_FILE_NAME+"' and trashed=false"); const res=await driveApi('/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime,capabilities)&pageSize=5'); const j=await res.json(); const f=(j.files||[])[0]; DRIVE.stateFileId=f?f.id:null; return f||null; }
-async function driveLoadSharedState(){ try{ const f=await driveFindStateFile(); if(!f) return true; const res=await driveApi('/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media'); const st=await res.json(); if(st.emergencyWiped){ DRIVE.emergencyWiped=true; DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; refreshActivePage(); setDriveUi('bad','تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك الاستيراد.'); return false; } DRIVE.emergencyWiped=false; if(st.vendorMeta) DB.vendorMeta={...DB.vendorMeta,...st.vendorMeta}; if(st.simulatedEntries) DB.simulatedEntries=st.simulatedEntries; return true; }catch(e){ console.warn('تعذر تحميل حالة الأداة المشتركة',e); return true; } }
-async function driveEnsureStateShared(fileId){ if(!fileId||!CLOUD.canWrite) return; try{ const res=await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions?fields=permissions(id,type,role,allowFileDiscovery)'); const j=await res.json(); const hasAnyone=(j.permissions||[]).some(p=>p.type==='anyone' && (p.role==='reader'||p.role==='commenter'||p.role==='writer')); if(!hasAnyone){ await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:false})}); } }catch(e){ console.warn('تعذر ضبط مشاركة حالة الأداة',e); } }
-async function driveSaveSharedState(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return true; try{ const payload={version:1,emergencyWiped:!!DRIVE.emergencyWiped,vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; const body=JSON.stringify(payload); const f=DRIVE.stateFileId?{id:DRIVE.stateFileId}:await driveFindStateFile(); if(f&&f.id){ await driveApi('/upload/drive/v3/files/'+encodeURIComponent(f.id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body}); DRIVE.stateFileId=f.id; } else { const boundary='vendorstate'+Date.now(); const CRLF=String.fromCharCode(13,10); const multipart='--'+boundary+CRLF+'Content-Type: application/json; charset=UTF-8'+CRLF+CRLF+JSON.stringify({name:DRIVE_STATE_FILE_NAME,mimeType:'application/json'})+CRLF+'--'+boundary+CRLF+'Content-Type: application/json'+CRLF+CRLF+body+CRLF+'--'+boundary+'--'; const res=await driveApi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:multipart}); const j=await res.json(); DRIVE.stateFileId=j.id; } await driveEnsureStateShared(DRIVE.stateFileId); return true; }catch(e){ console.error(e); toast('تعذر حفظ حالة الأداة على Drive: '+driveErrorText(e),true); return false; } }
+async function driveFindStateFile(){ if(DRIVE_STATE_FILE_ID){ const res=await driveApi('/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?fields=id,name,modifiedTime,capabilities,trashed'); const f=await res.json(); if(f&&f.id&&!f.trashed){ DRIVE.stateFileId=f.id; return f; } } const q=encodeURIComponent("name='"+DRIVE_STATE_FILE_NAME+"' and trashed=false"); const res=await driveApi('/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime,capabilities)&pageSize=5&corpora=allDrives&includeItemsFromAllDrives=true&supportsAllDrives=true'); const j=await res.json(); const f=(j.files||[])[0]; DRIVE.stateFileId=f?f.id:null; return f||null; }
+async function decryptSnapshotPayload(st, key){ let plain; try{ plain=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(st.enc.iv)}, key, unb64(st.ct)); }catch(e){ const err=new Error('badkey'); err.badkey=true; throw err; } return JSON.parse(TD.decode(plain)); }
+async function decryptSnapshot(st, key){ const p=await decryptSnapshotPayload(st,key); DB.transactions=unpackRows(p.tx||[]); DB.vendorMeta=p.vendorMeta||{}; DB.simulatedEntries=p.simulatedEntries||{}; DB.lastImport=p.lastImport||null; CLOUD.state=st; return true; }
+async function driveLoadSharedState(){ try{ const f=await driveFindStateFile(); if(!f) return true; const res=await driveApi('/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media'); const st=await res.json(); CLOUD.state=st; if(st.emergencyWiped){ DRIVE.emergencyWiped=true; DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; refreshActivePage(); setDriveUi('bad','تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك الاستيراد.'); return false; } DRIVE.emergencyWiped=false; if(st.ct){ if(CLOUD.key){ const p=await decryptSnapshotPayload(st,CLOUD.key); if(p.vendorMeta) DB.vendorMeta={...DB.vendorMeta,...p.vendorMeta}; if(p.simulatedEntries) DB.simulatedEntries=p.simulatedEntries; } return true; } if(st.vendorMeta) DB.vendorMeta={...DB.vendorMeta,...st.vendorMeta}; if(st.simulatedEntries) DB.simulatedEntries=st.simulatedEntries; return true; }catch(e){ console.warn('تعذر تحميل حالة الأداة المشتركة',e); setDriveUi('bad','تعذر التأكد من حالة الأداة على Drive — العرض متوقف مؤقتًا حتى ينجح الفحص.'); return false; } }
+async function driveEnsureStateShared(fileId){ if(!fileId||!CLOUD.canWrite) return; try{ const res=await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions?fields=permissions(id,type,role,allowFileDiscovery)'); const j=await res.json(); const hasAnyone=(j.permissions||[]).some(p=>p.type==='anyone' && (p.role==='reader'||p.role==='commenter'||p.role==='writer')); if(!hasAnyone){ await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:true})}); } }catch(e){ console.warn('تعذر ضبط مشاركة حالة الأداة',e); } }
+async function driveSaveStateBody(body){ const f=DRIVE.stateFileId?{id:DRIVE.stateFileId}:await driveFindStateFile(); if(f&&f.id){ await driveApi('/upload/drive/v3/files/'+encodeURIComponent(f.id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body}); DRIVE.stateFileId=f.id; } else { const boundary='vendorstate'+Date.now(); const CRLF=String.fromCharCode(13,10); const multipart='--'+boundary+CRLF+'Content-Type: application/json; charset=UTF-8'+CRLF+CRLF+JSON.stringify({name:DRIVE_STATE_FILE_NAME,mimeType:'application/json'})+CRLF+'--'+boundary+CRLF+'Content-Type: application/json'+CRLF+CRLF+body+CRLF+'--'+boundary+'--'; const res=await driveApi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:multipart}); const j=await res.json(); DRIVE.stateFileId=j.id; } await driveEnsureStateShared(DRIVE.stateFileId); return true; }
+async function publishEncryptedSnapshot(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return false; try{ let wrapper; if(DRIVE.emergencyWiped){ wrapper={version:2,emergencyWiped:true,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; } else { if(!CLOUD.key||!CLOUD.salt) return false; const iv=crypto.getRandomValues(new Uint8Array(12)); const payload={tx:packRows(DB.transactions),vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport}; const ct=b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},CLOUD.key,TE.encode(JSON.stringify(payload)))); wrapper={version:2,emergencyWiped:false,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail,enc:{alg:'AES-GCM-256',kdf:'PBKDF2-SHA256',iter:KDF_ITER,salt:CLOUD.salt,iv:b64(iv)},ct}; } const ok=await driveSaveStateBody(JSON.stringify(wrapper)); if(ok){ CLOUD.state=wrapper; setDriveUi('ok','تم نشر النسخة المشفرة بالباسوورد. معرف ملف النسخة: '+DRIVE.stateFileId); } return ok; }catch(e){ console.error(e); toast('تعذر نشر النسخة المشفرة على Drive: '+driveErrorText(e),true); return false; } }
+async function driveSaveSharedState(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return true; if(CLOUD.key&&CLOUD.salt) return publishEncryptedSnapshot(); try{ const payload={version:1,emergencyWiped:!!DRIVE.emergencyWiped,vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; return await driveSaveStateBody(JSON.stringify(payload)); }catch(e){ console.error(e); toast('تعذر حفظ حالة الأداة على Drive: '+driveErrorText(e),true); return false; } }
+function enterViewerMode(){ CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); hideLock(); setCloudStatus('good','عرض بالباسوورد — البيانات لا يمكن حذفها أو تعديلها من هنا.'); refreshActivePage(); }
+async function initSnapshotViewer(){ if(!DRIVE_STATE_FILE_ID||!GOOGLE_API_KEY) return false; try{ const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?alt=media&key='+encodeURIComponent(GOOGLE_API_KEY)); if(!res.ok) throw new Error('HTTP '+res.status); const st=await res.json(); CLOUD.state=st; DRIVE.stateFileId=DRIVE_STATE_FILE_ID; if(st.emergencyWiped){ await showLock('wait',{msg:'تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك النشر.'}); return true; } if(!st.ct) return false; const remembered=await recallKey(st.enc.salt); if(remembered){ try{ await decryptSnapshot(st,remembered); CLOUD.key=remembered; CLOUD.salt=st.enc.salt; CLOUD.ready=true; enterViewerMode(); return true; }catch(e){ forgetKey(); } } const ok=await showLock('unlock'); if(ok) enterViewerMode(); return true; }catch(e){ console.warn('تعذر تحميل النسخة المشفرة',e); return false; } }
 async function driveCheck(manual){ if(!DRIVE.accessToken||DRIVE.busy) return; DRIVE.busy=true; const btn=document.getElementById('btnDriveSync'); if(btn) btn.disabled=true; setDriveUi('','جارٍ فحص الشيت على الدرايف...'); try{ const mres=await driveApi('/drive/v3/files/'+encodeURIComponent(DRIVE_FILE_ID)+'?fields=id,name,mimeType,modifiedTime,createdTime,trashed,capabilities(canEdit,canDownload)'); const f=await mres.json(); DRIVE.lastCheck=new Date(); DRIVE.lastFile=f; if(f.trashed){ setDriveUi('bad',`شيت "${DRIVE_FILE_NAME}" اتنقل لسلة المهملات على الدرايف.`); return; } const isEditor=OWNER_EMAILS.includes(DRIVE.userEmail)||!!(f.capabilities&&f.capabilities.canEdit); setEditorMode(isEditor); const stateOk=await driveLoadSharedState(); if(!stateOk && !(manual&&isEditor)) return; if(manual&&isEditor) DRIVE.emergencyWiped=false; const stamp=driveStamp(f); if(DB.lastImport&&DB.lastImport.driveStamp===stamp&&DB.transactions.length){ setDriveUi('ok','البيانات محدّثة — مفيش تحديث جديد على الشيت من آخر استيراد.'); if(manual) toast('الشيت ماتحدّثش من آخر استيراد'); return; } setDriveUi('','الشيت اتحدّث على الدرايف — جارٍ التنزيل والاستيراد...'); const native=/google-apps\.spreadsheet/.test(f.mimeType||''); const dres=await driveApi(native?'/drive/v3/files/'+encodeURIComponent(f.id)+'/export?mimeType='+encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'):'/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media'); const buf=await dres.arrayBuffer(); const ok=await importWorkbookData(new Uint8Array(buf),{fileName:f.name||DRIVE_FILE_NAME,drive:{id:f.id,stamp}}); if(ok){ await driveLoadSharedState(); refreshActivePage(); setDriveUi('ok','تم الاستيراد تلقائيًا من Google Drive.'); if(manual) toast('تم التحديث من Google Drive'); } }catch(e){ console.error(e); setDriveUi('bad',driveErrorText(e)); if(manual) toast(driveErrorText(e),true); }finally{ DRIVE.busy=false; if(btn) btn.disabled=false; } }
 function googleOauthReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
 function loadGoogleIdentityServices(){
@@ -2597,7 +2607,7 @@ function exportMonthlyExcel(rows, sheetLabel, valueLabel){
 /* =========================================================================
    SHARE SNAPSHOT (self-contained HTML with today's data baked in — for OneDrive/Drive)
 ========================================================================= */
-document.getElementById('btnExportSnapshot').addEventListener('click', ()=>{
+document.getElementById('btnExportSnapshot').addEventListener('click', ()=>{ if(!CLOUD.canWrite){ toast('تصدير النسخة الكاملة للمالك فقط', true); return; }
   const dataJson = JSON.stringify(DB).replace(/<\//g, '<\\/'); // guard against premature script close
   const marker = '<script id="embedded-data-slot" type="application/json">null<\/script>';
   const replacement = `<script id="embedded-data-slot" type="application/json">${dataJson}<\/script>`;
@@ -2615,7 +2625,7 @@ document.getElementById('btnExportSnapshot').addEventListener('click', ()=>{
 /* =========================================================================
    BACKUP / RESTORE
 ========================================================================= */
-document.getElementById('btnBackup').addEventListener('click', ()=>{
+document.getElementById('btnBackup').addEventListener('click', ()=>{ if(!CLOUD.canWrite){ toast('تنزيل النسخة الاحتياطية للمالك فقط', true); return; }
   const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
   const stamp = new Date().toISOString().slice(0,10);
   saveFile(`نسخة احتياطية - كشوف الموردين - ${stamp}.json`, blob);
@@ -2642,15 +2652,8 @@ document.getElementById('btnRestore').addEventListener('click', async ()=>{ if(!
   };
   reader.readAsText(file);
 });
-const emergencyBtn=document.getElementById('btnEmergencyWipe'); if(emergencyBtn) emergencyBtn.addEventListener('click', async ()=>{ if(!CLOUD.canWrite){ toast('زر الطوارئ للمالك فقط', true); return; } if(!await confirmDialog('زر طوارئ', 'سيتم مسح بيانات الأداة عند كل من معه الرابط وإيقاف العرض حتى تعيد الاستيراد. ملف Google Drive المصدر لن يُحذف. متابعة؟', 'مسح كل شيء', true)) return; const typed=await askDialog({title:'تأكيد الطوارئ', msg:'اكتب: مسح', input:true, placeholder:'مسح', okText:'تنفيذ'}); if((typed||'').trim()!=='مسح'){ toast('لم يتم تنفيذ مسح الطوارئ', true); return; } DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; DRIVE.emergencyWiped=true; try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} renderPage(document.querySelector('#navlist button.active').dataset.page); const ok=await driveSaveSharedState(); toast(ok?'تم تنفيذ مسح الطوارئ':'تم المسح محليًا وتعذر حفظ حالة الطوارئ على Drive', !ok); }); document.getElementById('btnWipe').addEventListener('click', async ()=>{ if(!CLOUD.canWrite){ toast('نسخة عرض فقط — لا يمكن حذف البيانات', true); return; }
-  if(!await confirmDialog('حذف كل البيانات', 'سيتم حذف كل البيانات نهائيًا من النسخة المشتركة عند كل اللي معاهم اللينك. ملحوظة: لو هترفع ملف جديد مش محتاج تحذف — الاستيراد بيستبدل الحركات لوحده. متأكد؟', 'حذف نهائي', true)) return;
-  const btn = document.getElementById('btnWipe'); btn.disabled = true;
-  DB = { transactions: [], vendorMeta: {}, simulatedEntries: {}, lastImport: null };
-  renderPage(document.querySelector('#navlist button.active').dataset.page);
-  const ok = await saveState('all');
-  btn.disabled = false;
-  if(ok) toast('تم حذف كل البيانات من النسخة المشتركة');
-});
+const publishBtn=document.getElementById('btnPublishSnapshot'); if(publishBtn) publishBtn.addEventListener('click', async ()=>{ if(!CLOUD.canWrite||!DRIVE.accessToken){ toast('سجل دخولك بـ Google كمالك الأول', true); return; } if(!DB.transactions.length){ toast('استورد البيانات الأول', true); return; } if(CLOUD.key){ const ok=await publishEncryptedSnapshot(); toast(ok?'تم نشر النسخة المشفرة':'تعذر نشر النسخة المشفرة', !ok); } else { const ok=await showLock(CLOUD.state&&CLOUD.state.ct?'change':'set'); if(ok) hideLock(); } });
+const emergencyBtn=document.getElementById('btnEmergencyWipe'); if(emergencyBtn) emergencyBtn.addEventListener('click', async ()=>{ if(!CLOUD.canWrite){ toast('زر الطوارئ للمالك فقط', true); return; } if(!await confirmDialog('زر طوارئ', 'سيتم مسح بيانات الأداة عند كل من معه الرابط وإيقاف العرض حتى تعيد الاستيراد. ملف Google Drive المصدر لن يُحذف. متابعة؟', 'مسح كل شيء', true)) return; const typed=await askDialog({title:'تأكيد الطوارئ', msg:'اكتب: مسح', input:true, placeholder:'مسح', okText:'تنفيذ'}); if((typed||'').trim()!=='مسح'){ toast('لم يتم تنفيذ مسح الطوارئ', true); return; } DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; DRIVE.emergencyWiped=true; try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} renderPage(document.querySelector('#navlist button.active').dataset.page); const ok=await driveSaveSharedState(); toast(ok?'تم تنفيذ مسح الطوارئ':'تم المسح محليًا وتعذر حفظ حالة الطوارئ على Drive', !ok); });
 
 /* =========================================================================
    INIT
