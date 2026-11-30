@@ -214,6 +214,7 @@ async function main(){
   }
   let preserved = null;
   if(current.ct){ preserved = decryptWrapper(current, key); }
+  else if(current.simulatedEntries || current.vendorMeta){ preserved = { vendorMeta: current.vendorMeta || {}, simulatedEntries: current.simulatedEntries || {}, lastImport: current.lastImport || null }; }
   const metaRes = await driveFetch('/drive/v3/files/'+encodeURIComponent(DRIVE_FILE_ID)+'?fields=id,name,mimeType,modifiedTime,createdTime,trashed');
   const meta = await metaRes.json();
   if(meta.trashed) throw new Error('Source sheet is trashed');
@@ -226,6 +227,6 @@ async function main(){
   const payload = buildPayload(buffer, preserved, {fileName: meta.name || 'حركات الموردين', driveFileId: meta.id, driveStamp: stamp});
   const wrapper = encryptPayload(payload, key, saltB64);
   await driveFetch('/upload/drive/v3/files/'+encodeURIComponent(SNAPSHOT_FILE_ID)+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(wrapper)});
-  console.log(JSON.stringify({updated:true, sourceChanged, rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount}));
+  console.log(JSON.stringify({updated:true, sourceChanged, rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount, sourceUpdated: payload.lastImport.sourceUpdated, simVendors: Object.keys(payload.simulatedEntries||{}).length}));
 }
 main().catch(err=>{ console.error(err.message || err); process.exit(1); });
