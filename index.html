@@ -400,6 +400,51 @@ body.dark .design3-latest-name{color:var(--ink)}
 @media(max-width:900px){.topbar{align-items:stretch}.topbar-brand{min-width:0}.topbar-actions .btn{flex:1;justify-content:center}.design3-status-row{grid-template-columns:92px 1fr 78px}}
 @media print{.topbar{display:none!important}}
 </style>
+
+<style>
+/* Neon glass dark theme */
+.theme-switch{display:inline-flex;align-items:center;gap:4px;background:#eef5ff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.theme-switch button{all:unset;cursor:pointer;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:900;color:var(--brand-dark)}
+.theme-switch button.active{background:linear-gradient(135deg,#0b5ed7,#1d4ed8);color:#fff;box-shadow:0 8px 18px rgba(11,94,215,.22)}
+.design3-linechart{display:none;width:100%;height:auto}
+body.dark{--ink:#f8fafc;--ink-soft:#b6c7e6;--line:rgba(125,211,252,.22);--bg:#050816;--panel:rgba(15,23,42,.72);--brand:#38bdf8;--brand-dark:#e0f2fe;--brand-soft:rgba(56,189,248,.16);--gold:#f0abfc;--gold-soft:rgba(240,171,252,.14);--debit:#34d399;--credit:#fb7185;--native-bg:rgba(56,189,248,.12);--native-ink:#7dd3fc;--egp-bg:rgba(240,171,252,.12);--egp-ink:#f0abfc;--shadow:0 24px 70px rgba(56,189,248,.16),0 0 0 1px rgba(125,211,252,.08);--shadow-sm:0 16px 42px rgba(0,0,0,.34),0 0 24px rgba(56,189,248,.10);background:radial-gradient(circle at 12% 0%,rgba(168,85,247,.34),transparent 30rem),radial-gradient(circle at 88% 8%,rgba(45,212,191,.24),transparent 28rem),linear-gradient(180deg,#050816 0%,#07111f 58%,#030712 100%)}
+body.dark .sidebar,body.dark .topbar,body.dark .page-head,body.dark .panel,body.dark .kpi,body.dark .tablewrap,body.dark .cloud-status{background:linear-gradient(145deg,rgba(15,23,42,.82),rgba(8,15,35,.62));backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(125,211,252,.24);box-shadow:var(--shadow-sm)}
+body.dark .sidebar{background:linear-gradient(180deg,rgba(8,15,35,.92),rgba(5,8,22,.86));border-inline-end:1px solid rgba(125,211,252,.22)}
+body.dark .brand .t1,body.dark .topbar-title,body.dark .page-head h1,body.dark .panel h2{color:#f8fafc;text-shadow:0 0 18px rgba(125,211,252,.28)}
+body.dark .brand .t2,body.dark .topbar-sub,body.dark .page-head p{color:#a5b4fc}
+body.dark nav.navlist button{color:#dbeafe}
+body.dark nav.navlist button:hover{background:rgba(56,189,248,.12);border-color:rgba(125,211,252,.28)}
+body.dark nav.navlist button.active{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;box-shadow:0 0 26px rgba(56,189,248,.42)}
+body.dark nav.navlist button .ic{background:rgba(56,189,248,.16);color:#7dd3fc}
+body.dark .theme-switch{background:rgba(15,23,42,.72);border-color:rgba(125,211,252,.28)}
+body.dark .theme-switch button{color:#dbeafe}
+body.dark .theme-switch button.active{background:linear-gradient(135deg,#7c3aed,#06b6d4);box-shadow:0 0 22px rgba(56,189,248,.45)}
+body.dark .topbar-search{background:rgba(2,6,23,.55);border-color:rgba(125,211,252,.24)}
+body.dark .topbar-search input{color:#f8fafc}
+body.dark .topbar-logo{background:linear-gradient(135deg,#7c3aed,#06b6d4);box-shadow:0 0 28px rgba(56,189,248,.48)}
+body.dark .kpi{border:1px solid rgba(255,255,255,.10)}
+body.dark #dash-kpis .kpi:nth-child(1){background:linear-gradient(145deg,rgba(37,99,235,.34),rgba(14,165,233,.16));box-shadow:0 0 30px rgba(56,189,248,.22)}
+body.dark #dash-kpis .kpi:nth-child(2){background:linear-gradient(145deg,rgba(22,163,74,.32),rgba(45,212,191,.14));box-shadow:0 0 30px rgba(52,211,153,.20)}
+body.dark #dash-kpis .kpi:nth-child(3){background:linear-gradient(145deg,rgba(234,88,12,.30),rgba(245,158,11,.14));box-shadow:0 0 30px rgba(251,146,60,.20)}
+body.dark #dash-kpis .kpi:nth-child(4){background:linear-gradient(145deg,rgba(220,38,38,.30),rgba(217,70,239,.14));box-shadow:0 0 30px rgba(251,113,133,.22)}
+body.dark .kpi .lbl{color:#e0f2fe}
+body.dark .kpi .val{text-shadow:0 0 20px currentColor}
+body.dark .btn{background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 0 24px rgba(56,189,248,.34)}
+body.dark .btn.secondary{background:rgba(15,23,42,.62);color:#e0f2fe;border-color:rgba(125,211,252,.30)}
+body.dark select,body.dark input[type=date],body.dark input[type=text],body.dark input[type=file],body.dark input[type=number],body.dark input[type=password]{background:rgba(2,6,23,.62);color:#f8fafc;border-color:rgba(125,211,252,.28)}
+body.dark th{background:rgba(14,116,144,.34)!important;color:#e0f2fe}
+body.dark tbody tr:nth-child(even){background:rgba(56,189,248,.045)}
+body.dark tbody tr:hover{background:rgba(56,189,248,.11)}
+body.dark .design3-latest-item{background:rgba(2,6,23,.42);border-color:rgba(125,211,252,.20)}
+body.dark .design3-latest-item:hover{background:rgba(56,189,248,.12)}
+body.dark .design3-avatar{background:rgba(56,189,248,.18);color:#7dd3fc;box-shadow:0 0 16px rgba(56,189,248,.25)}
+body.dark .design3-status-bar{background:rgba(148,163,184,.16)}
+body.dark .design3-chart{display:none}
+body.dark .design3-linechart{display:block;filter:drop-shadow(0 0 12px rgba(56,189,248,.22))}
+body.dark .lock{background:radial-gradient(circle at 20% 0%,rgba(168,85,247,.38),transparent 24rem),linear-gradient(160deg,#050816,#0f172a 60%,#020617)}
+body.dark .lock-card{background:rgba(15,23,42,.86);color:#f8fafc;border:1px solid rgba(125,211,252,.26);backdrop-filter:blur(18px)}
+@media print{body.dark{background:#fff}.theme-switch{display:none!important}}
+</style>
 </head>
 <body>
 <div id="lock" class="lock">
@@ -425,7 +470,6 @@ body.dark .design3-latest-name{color:var(--ink)}
   <div class="sidebar">
     <div class="brand">
       <div class="t1">كشوف حساب الموردين</div>
-      <div class="t2">بواسطة شلبي · تحليل حركات الموردين</div>
     </div>
     <nav class="navlist" id="navlist">
       <button data-page="dashboard" class="active"><span class="ic">●</span> لوحة التحكم</button>
@@ -448,7 +492,7 @@ body.dark .design3-latest-name{color:var(--ink)}
     <div class="topbar">
       <div class="topbar-brand"><div class="topbar-logo">▦</div><div><div class="topbar-title">كشوف حساب الموردين</div><div class="topbar-sub">بحث سريع ومتابعة عملية للحسابات</div></div></div>
       <label class="topbar-search"><span>⌕</span><input type="text" id="globalSearch" placeholder="ابحث عن مورد، فاتورة، أو رقم كشف..."></label>
-      <div class="topbar-actions"><button class="btn writer-only" id="topImportBtn" type="button">+ استيراد بيانات جديدة</button><button class="btn secondary" id="topReportsBtn" type="button">↓ تصدير التقرير</button></div>
+      <div class="topbar-actions"><div class="theme-switch" role="group" aria-label="اختيار المظهر"><button id="themeLightBtn" type="button">فاتح</button><button id="themeDarkBtn" type="button">ليلي نيون</button></div><button class="btn writer-only" id="topImportBtn" type="button">+ استيراد بيانات جديدة</button><button class="btn secondary" id="topReportsBtn" type="button">↓ تصدير التقرير</button></div>
     </div>
     <div id="cloudStatus" class="cloud-status">جارٍ التحميل...</div>
     <div class="note install-tip" id="installTip">
@@ -1922,11 +1966,24 @@ function renderDesign3Extras(statements){
   });
   const months = Object.keys(byMonth).sort().slice(-6);
   const maxVal = Math.max(1, ...months.flatMap(m=>[byMonth[m].inv, byMonth[m].pay]));
+  const linePoints = (key)=>{
+    const w=560,h=190,padX=34,padTop=16,padBottom=34;
+    return months.map((m,i)=>{
+      const x = months.length===1 ? w/2 : padX + i*(w-padX*2)/(months.length-1);
+      const y = padTop + (1-(byMonth[m][key]/maxVal))*(h-padTop-padBottom);
+      return {x:Math.round(x), y:Math.round(y), label:design3MonthLabel(m), value:byMonth[m][key]};
+    });
+  };
+  const invPts = linePoints('inv'), payPts = linePoints('pay');
+  const poly = pts=>pts.map(p=>`${p.x},${p.y}`).join(' ');
+  const circles = (pts,color,label)=>pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}"><title>${label} ${p.label}: ${fmtNum(p.value,0)}</title></circle>`).join('');
+  const labels = invPts.map(p=>`<text x="${p.x}" y="184" text-anchor="middle" font-size="12" fill="#b6c7e6">${p.label}</text>`).join('');
+  const lineChart = months.length ? `<svg class="design3-linechart" viewBox="0 0 560 190" role="img" aria-label="رسم خطي للفواتير والمدفوعات"><defs><linearGradient id="neonInv" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><linearGradient id="neonPay" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><g stroke="rgba(125,211,252,.16)"><line x1="34" y1="16" x2="526" y2="16"/><line x1="34" y1="64" x2="526" y2="64"/><line x1="34" y1="112" x2="526" y2="112"/><line x1="34" y1="156" x2="526" y2="156"/></g><polyline points="${poly(invPts)}" fill="none" stroke="url(#neonInv)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly(payPts)}" fill="none" stroke="url(#neonPay)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${circles(invPts,'#38bdf8','فواتير')}${circles(payPts,'#2dd4bf','مدفوعات')}${labels}</svg>` : '';
   chartEl.innerHTML = months.length ? `<div class="design3-chart">${months.map(m=>{
     const invH = Math.max(4, Math.round(byMonth[m].inv/maxVal*130));
     const payH = Math.max(4, Math.round(byMonth[m].pay/maxVal*130));
     return `<div class="design3-month"><div class="design3-bars"><span class="design3-bar inv" style="height:${invH}px" title="فواتير ${fmtNum(byMonth[m].inv,0)}"></span><span class="design3-bar pay" style="height:${payH}px" title="مدفوعات ${fmtNum(byMonth[m].pay,0)}"></span></div><div class="design3-month-lbl">${design3MonthLabel(m)}</div></div>`;
-  }).join('')}</div><div class="design3-legend"><span><span class="design3-dot" style="background:#2563eb"></span>الفواتير</span><span><span class="design3-dot" style="background:#14b8a6"></span>المدفوعات</span></div>` : '<div class="muted">لا توجد بيانات شهرية بعد.</div>';
+  }).join('')}</div>${lineChart}<div class="design3-legend"><span><span class="design3-dot" style="background:#38bdf8"></span>الفواتير</span><span><span class="design3-dot" style="background:#2dd4bf"></span>المدفوعات</span></div>` : '<div class="muted">لا توجد بيانات شهرية بعد.</div>';
 
   const counts = {paid:0, due:0, debit:0};
   statements.forEach(s=>{ counts[design3Status(s).key]++; });
@@ -2834,6 +2891,6 @@ try{ if(localStorage.getItem('vendorStatements_hideInstallTip')==='1') document.
 document.getElementById('navlist').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); });
 
 </script>
-<script>(function(){const key='vendorStatements_theme';const btn=document.getElementById('themeToggle');function apply(t){document.body.classList.toggle('dark',t==='dark');if(btn)btn.textContent=t==='dark'?'☀️ الوضع النهاري':'🌙 الوضع الليلي';}try{apply(localStorage.getItem(key)||'light')}catch(e){}if(btn)btn.addEventListener('click',function(){const next=document.body.classList.contains('dark')?'light':'dark';apply(next);try{localStorage.setItem(key,next)}catch(e){}});})();</script>
+<script>(function(){const key='vendorStatements_theme';const btn=document.getElementById('themeToggle');const lightBtn=document.getElementById('themeLightBtn');const darkBtn=document.getElementById('themeDarkBtn');function apply(t){document.body.classList.toggle('dark',t==='dark');if(btn)btn.textContent=t==='dark'?'☀️ فاتح':'🌙 ليلي نيون';if(lightBtn){lightBtn.classList.toggle('active',t!=='dark');lightBtn.setAttribute('aria-pressed',t!=='dark'?'true':'false');}if(darkBtn){darkBtn.classList.toggle('active',t==='dark');darkBtn.setAttribute('aria-pressed',t==='dark'?'true':'false');}if(typeof renderDashboard==='function'&&document.querySelector('#page-dashboard.active'))renderDashboard();}function choose(t){apply(t);try{localStorage.setItem(key,t)}catch(e){}}try{apply(localStorage.getItem(key)||'light')}catch(e){apply('light')}if(btn)btn.addEventListener('click',function(){choose(document.body.classList.contains('dark')?'light':'dark')});if(lightBtn)lightBtn.addEventListener('click',function(){choose('light')});if(darkBtn)darkBtn.addEventListener('click',function(){choose('dark')});})();</script>
 </body>
 </html>
