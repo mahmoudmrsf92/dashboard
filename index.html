@@ -322,6 +322,84 @@ body.dark .note{background:#0d211c;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body.dark{--ink:#000;--ink-soft:#333;--line:#ddd;--bg:#fff;--panel:#fff;--brand-dark:#000}}
 </style>
+
+<style>
+/* Design 3 — practical light blue */
+:root{--ink:#17233b;--ink-soft:#64748b;--line:#dbe7f5;--bg:#eef2f7;--panel:#ffffff;--brand:#0b5ed7;--brand-dark:#123a7a;--brand-soft:#e8f1ff;--gold:#f59e0b;--gold-soft:#fff7e6;--debit:#15803d;--credit:#dc2626;--native-bg:#eaf2ff;--native-ink:#1d4ed8;--egp-bg:#fff7e6;--egp-ink:#b45309;--radius:18px;--shadow:0 18px 42px rgba(18,58,122,.12);--shadow-sm:0 8px 24px rgba(18,58,122,.08)}
+body{background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%)}
+.sidebar{background:linear-gradient(180deg,#ffffff 0%,#eef5ff 100%);color:var(--ink);box-shadow:-14px 0 38px rgba(18,58,122,.10);border-inline-end:1px solid var(--line)}
+.brand{border-bottom-color:var(--line)}
+.brand .t1{color:var(--brand-dark)}
+.brand .t2{color:var(--ink-soft)}
+nav.navlist button{color:#334155}
+nav.navlist button:hover{background:#e8f1ff;border-color:#cfe2ff;transform:none}
+nav.navlist button.active{background:linear-gradient(135deg,#0b5ed7,#1d4ed8);color:#fff;box-shadow:0 12px 26px rgba(11,94,215,.25);border-color:transparent}
+nav.navlist button .ic{background:#e8f1ff;color:var(--brand)}
+nav.navlist button.active .ic{background:rgba(255,255,255,.18);color:#fff}
+.sidebar .lock-btn{color:var(--brand-dark);border-color:var(--line);background:#fff}
+.sidebar .lock-btn:hover{background:var(--brand-soft)}
+.sidebar-foot{color:var(--ink-soft)}
+.main{max-width:1500px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.topbar-brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+.topbar-logo{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#123a7a,#0b5ed7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 10px 22px rgba(11,94,215,.25)}
+.topbar-title{font-size:20px;font-weight:900;color:var(--brand-dark);line-height:1.2}
+.topbar-sub{font-size:12px;color:var(--ink-soft)}
+.topbar-search{flex:1 1 320px;display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.topbar-search span{color:var(--ink-soft);font-size:16px}
+.topbar-search input{flex:1;border:none!important;background:transparent!important;box-shadow:none!important;padding:8px 2px!important;min-width:120px}
+.topbar-search input:focus{outline:none!important}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.page-head{border-bottom:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow-sm)}
+.page-head h1{font-size:30px;color:#111827}
+.page-head p{font-size:13.5px}
+.panel,.kpi{border-radius:20px}
+.kpi{padding:20px 18px;text-align:center;border:none;box-shadow:var(--shadow-sm)}
+.kpi:before{display:none}
+.kpi .lbl{font-size:13px;color:#334155;font-weight:800}
+.kpi .val{font-size:30px;margin-top:8px}
+.kpi .sub{font-size:12px;font-weight:700}
+#dash-kpis .kpi:nth-child(1){background:#dbeafe}#dash-kpis .kpi:nth-child(1) .val{color:#1d4ed8}
+#dash-kpis .kpi:nth-child(2){background:#dcfce7}#dash-kpis .kpi:nth-child(2) .val{color:#15803d}
+#dash-kpis .kpi:nth-child(3){background:#ffedd5}#dash-kpis .kpi:nth-child(3) .val{color:#ea580c}
+#dash-kpis .kpi:nth-child(4){background:#fee2e2}#dash-kpis .kpi:nth-child(4) .val{color:#dc2626}
+.btn{background:linear-gradient(135deg,#0b5ed7,#1d4ed8);box-shadow:0 12px 24px rgba(11,94,215,.20)}
+.btn:hover{background:linear-gradient(135deg,#1d4ed8,#123a7a)}
+.btn.secondary{color:var(--brand-dark);border-color:#bfd7ff}
+select,input[type=date],input[type=text],input[type=file],input[type=number]{border-color:#cbd5e1;background:#fff}
+select:focus,input:focus{outline:2px solid rgba(11,94,215,.20);border-color:var(--brand)}
+th{background:#eef5ff!important;color:var(--brand-dark)}
+tbody tr:hover{background:#f8fbff}
+.lock{background:linear-gradient(160deg,#123a7a,#0b5ed7 60%,#0ea5e9)}
+.design3-latest{display:flex;flex-direction:column;gap:9px}
+.design3-latest-item{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.design3-latest-item:hover{background:#eef5ff}
+.design3-avatar{width:34px;height:34px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 34px}
+.design3-latest-main{flex:1;min-width:0}
+.design3-latest-name{font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.design3-latest-meta{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.design3-pill{font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.design3-pill.paid{background:#dcfce7;color:#15803d}.design3-pill.due{background:#fee2e2;color:#b91c1c}.design3-pill.debit{background:#dbeafe;color:#1d4ed8}
+.design3-chart{display:flex;align-items:flex-end;gap:14px;min-height:190px;padding:14px 4px 0;border-bottom:1px solid var(--line)}
+.design3-month{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:42px}
+.design3-bars{display:flex;align-items:flex-end;gap:4px;height:130px}
+.design3-bar{width:16px;border-radius:6px 6px 0 0;min-height:4px}
+.design3-bar.inv{background:#2563eb}.design3-bar.pay{background:#14b8a6}
+.design3-month-lbl{font-size:12px;color:var(--ink-soft);font-weight:700}
+.design3-legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--ink-soft);font-weight:700}
+.design3-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+.design3-status{display:flex;flex-direction:column;gap:12px}
+.design3-status-row{display:grid;grid-template-columns:110px 1fr 92px;align-items:center;gap:10px}
+.design3-status-bar{height:12px;background:#eef2f7;border-radius:999px;overflow:hidden}
+.design3-status-bar i{display:block;height:100%;border-radius:999px}
+body.dark .topbar,body.dark .page-head{background:var(--panel)}
+body.dark .sidebar{background:linear-gradient(180deg,#0b1f3a,#071426);color:var(--ink)}
+body.dark nav.navlist button{color:var(--ink)}
+body.dark .design3-latest-item{background:#0d211c}
+body.dark .design3-latest-name{color:var(--ink)}
+@media(max-width:900px){.topbar{align-items:stretch}.topbar-brand{min-width:0}.topbar-actions .btn{flex:1;justify-content:center}.design3-status-row{grid-template-columns:92px 1fr 78px}}
+@media print{.topbar{display:none!important}}
+</style>
 </head>
 <body>
 <div id="lock" class="lock">
@@ -367,6 +445,11 @@ body.dark .note{background:#0d211c;color:var(--ink)}
   </div>
 
   <div class="main">
+    <div class="topbar">
+      <div class="topbar-brand"><div class="topbar-logo">▦</div><div><div class="topbar-title">كشوف حساب الموردين</div><div class="topbar-sub">بحث سريع ومتابعة عملية للحسابات</div></div></div>
+      <label class="topbar-search"><span>⌕</span><input type="text" id="globalSearch" placeholder="ابحث عن مورد، فاتورة، أو رقم كشف..."></label>
+      <div class="topbar-actions"><button class="btn writer-only" id="topImportBtn" type="button">+ استيراد بيانات جديدة</button><button class="btn secondary" id="topReportsBtn" type="button">↓ تصدير التقرير</button></div>
+    </div>
     <div id="cloudStatus" class="cloud-status">جارٍ التحميل...</div>
     <div class="note install-tip" id="installTip">
       📱 <b>لتثبيت الأداة على الموبايل:</b> من قائمة المتصفح (⋮ في Chrome) اختار <b>"التثبيت وإنشاء اختصار"</b> أو "إضافة إلى الشاشة الرئيسية"،
@@ -386,6 +469,11 @@ body.dark .note{background:#0d211c;color:var(--ink)}
       </div>
       <div id="dash-content">
         <div class="grid cols-4" id="dash-kpis"></div>
+        <div class="grid cols-2" style="margin-top:16px">
+          <div class="panel"><h2>أحدث كشوفات الموردين</h2><div id="dash-latest"></div></div>
+          <div class="panel"><h2>الفواتير مقابل المدفوعات - آخر 6 أشهر</h2><div id="dash-monthly-chart"></div></div>
+        </div>
+        <div class="panel"><h2>توزيع حسابات الموردين حسب الحالة</h2><div id="dash-status-dist"></div></div>
         <div class="panel" style="margin-top:16px">
           <h2>أرصدة الموردين بالجنيه المصري (آخر رصيد لكل مورد)</h2>
           <div id="dash-table-area"></div>
@@ -1091,6 +1179,20 @@ document.getElementById('navlist').addEventListener('click', (e)=>{
   if(!btn) return;
   navigateTo(btn.dataset.page);
 });
+const globalSearch = document.getElementById('globalSearch');
+if(globalSearch){
+  globalSearch.addEventListener('input', ()=>{
+    tState('dash-table').query = globalSearch.value;
+    if(document.querySelector('#page-dashboard.active')) renderDashboard();
+  });
+  globalSearch.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){ tState('dash-table').query = globalSearch.value; navigateTo('dashboard'); }
+  });
+}
+const topImportBtn = document.getElementById('topImportBtn');
+if(topImportBtn) topImportBtn.addEventListener('click', ()=>navigateTo('import'));
+const topReportsBtn = document.getElementById('topReportsBtn');
+if(topReportsBtn) topReportsBtn.addEventListener('click', ()=>navigateTo('invoices'));
 
 function renderPage(name){
   if(name==='dashboard') renderDashboard();
@@ -1784,6 +1886,61 @@ function renderLedgerTable(container, st, opts){
 /* =========================================================================
    DASHBOARD
 ========================================================================= */
+function design3Status(s){
+  if(Math.abs(s.closeEgp)<=1) return {key:'paid', label:'مسدد', color:'#22c55e'};
+  if(s.closeEgp<0) return {key:'due', label:'مستحق', color:'#ef4444'};
+  return {key:'debit', label:'رصيد مدين', color:'#2563eb'};
+}
+function design3MonthLabel(ym){
+  const names=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const m = parseInt((ym||'').slice(5,7),10);
+  return names[m-1] || ym;
+}
+function renderDesign3Extras(statements){
+  const latestEl = document.getElementById('dash-latest');
+  const chartEl = document.getElementById('dash-monthly-chart');
+  const distEl = document.getElementById('dash-status-dist');
+  if(!latestEl || !chartEl || !distEl) return;
+
+  const latest = statements.map(s=>{
+    const last = (s.lines||[]).reduce((mx,l)=> (l.date && l.date>mx)?l.date:mx, '');
+    return {...s, lastDate:last};
+  }).sort((a,b)=> (b.lastDate||'').localeCompare(a.lastDate||'') || Math.abs(b.closeEgp)-Math.abs(a.closeEgp)).slice(0,5);
+  latestEl.innerHTML = latest.length ? `<div class="design3-latest">${latest.map(s=>{
+    const st = design3Status(s);
+    const initial = (s.name||s.code||'؟').trim().charAt(0) || '؟';
+    return `<div class="design3-latest-item" data-code="${s.code}"><div class="design3-avatar">${initial}</div><div class="design3-latest-main"><div class="design3-latest-name">${s.name}</div><div class="design3-latest-meta">كود ${s.code} • آخر حركة ${s.lastDate||'—'} • الرصيد ${fmtNum(s.closeEgp,0)} ج.م</div></div><span class="design3-pill ${st.key}">${st.label}</span></div>`;
+  }).join('')}</div>` : '<div class="muted">لا توجد كشوفات بعد.</div>';
+  latestEl.querySelectorAll('[data-code]').forEach(el=>el.addEventListener('click', ()=>goToStatement(el.dataset.code)));
+
+  const byMonth = {};
+  DB.transactions.forEach(r=>{
+    if(isOpeningRow(r) || !r.dateStr) return;
+    const ym = r.dateStr.slice(0,7);
+    const b = byMonth[ym] = byMonth[ym] || {inv:0, pay:0};
+    if(r.amtEgp<0) b.inv += -r.amtEgp; else b.pay += r.amtEgp;
+  });
+  const months = Object.keys(byMonth).sort().slice(-6);
+  const maxVal = Math.max(1, ...months.flatMap(m=>[byMonth[m].inv, byMonth[m].pay]));
+  chartEl.innerHTML = months.length ? `<div class="design3-chart">${months.map(m=>{
+    const invH = Math.max(4, Math.round(byMonth[m].inv/maxVal*130));
+    const payH = Math.max(4, Math.round(byMonth[m].pay/maxVal*130));
+    return `<div class="design3-month"><div class="design3-bars"><span class="design3-bar inv" style="height:${invH}px" title="فواتير ${fmtNum(byMonth[m].inv,0)}"></span><span class="design3-bar pay" style="height:${payH}px" title="مدفوعات ${fmtNum(byMonth[m].pay,0)}"></span></div><div class="design3-month-lbl">${design3MonthLabel(m)}</div></div>`;
+  }).join('')}</div><div class="design3-legend"><span><span class="design3-dot" style="background:#2563eb"></span>الفواتير</span><span><span class="design3-dot" style="background:#14b8a6"></span>المدفوعات</span></div>` : '<div class="muted">لا توجد بيانات شهرية بعد.</div>';
+
+  const counts = {paid:0, due:0, debit:0};
+  statements.forEach(s=>{ counts[design3Status(s).key]++; });
+  const total = Math.max(1, statements.length);
+  const rows = [
+    {key:'paid', label:'مسدد', color:'#22c55e'},
+    {key:'due', label:'مستحق للمورد', color:'#ef4444'},
+    {key:'debit', label:'رصيد مدين', color:'#2563eb'}
+  ];
+  distEl.innerHTML = `<div class="design3-status">${rows.map(r=>{
+    const pct = Math.round(counts[r.key]/total*100);
+    return `<div class="design3-status-row"><b>${r.label}</b><div class="design3-status-bar"><i style="width:${pct}%;background:${r.color}"></i></div><span>${counts[r.key]} مورد • ${pct}%</span></div>`;
+  }).join('')}</div>`;
+}
 function renderDashboard(){
   const hasData = DB.transactions.length>0;
   document.getElementById('dash-empty').style.display = hasData? 'none':'block';
@@ -1798,11 +1955,12 @@ function renderDashboard(){
   const currencies = new Set(statements.map(s=>s.currency));
 
   document.getElementById('dash-kpis').innerHTML = `
-    <div class="kpi"><div class="lbl">عدد الموردين</div><div class="val">${codes.length}</div><div class="sub">عملات مختلفة: ${currencies.size}</div></div>
-    <div class="kpi"><div class="lbl">إجمالي الأرصدة الحالية (جنيه)</div><div class="val">${fmtNum(totalCloseEgp,0)}</div></div>
-    <div class="kpi"><div class="lbl">إجمالي المدين التراكمي (جنيه)</div><div class="val">${fmtNum(totalDebitEgp,0)}</div></div>
-    <div class="kpi"><div class="lbl">إجمالي الدائن التراكمي (جنيه)</div><div class="val">${fmtNum(totalCreditEgp,0)}</div></div>
+    <div class="kpi"><div class="lbl">إجمالي الموردين</div><div class="val">${codes.length}</div><div class="sub">عملات مختلفة: ${currencies.size}</div></div>
+    <div class="kpi"><div class="lbl">إجمالي الفواتير (الدائن)</div><div class="val">${fmtNum(totalCreditEgp,0)}</div><div class="sub">جنيه مصري</div></div>
+    <div class="kpi"><div class="lbl">إجمالي المدفوعات (المدين)</div><div class="val">${fmtNum(totalDebitEgp,0)}</div><div class="sub">جنيه مصري</div></div>
+    <div class="kpi"><div class="lbl">الرصيد الحالي الإجمالي</div><div class="val">${fmtNum(totalCloseEgp,0)}</div><div class="sub">جنيه مصري</div></div>
   `;
+  renderDesign3Extras(statements);
 
   const id = 'dash-table';
   const sorters = {
