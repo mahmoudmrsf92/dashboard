@@ -2,7 +2,7 @@ name: Update encrypted snapshot
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
     inputs:
       force:
