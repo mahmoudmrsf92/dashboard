@@ -218,13 +218,14 @@ async function main(){
   const meta = await metaRes.json();
   if(meta.trashed) throw new Error('Source sheet is trashed');
   const stamp = meta.id+'|'+(meta.modifiedTime||'');
-  if(!FORCE && preserved && preserved.lastImport && preserved.lastImport.driveStamp===stamp){ console.log('Source sheet unchanged; skipping.'); return; }
+  const sourceChanged = !(preserved && preserved.lastImport && preserved.lastImport.driveStamp===stamp);
+  if(!sourceChanged) console.log('Source sheet unchanged; refreshing actual update date.');
   const native = /google-apps\.spreadsheet/.test(meta.mimeType||'');
   const dlRes = await driveFetch(native ? '/drive/v3/files/'+encodeURIComponent(meta.id)+'/export?mimeType='+encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') : '/drive/v3/files/'+encodeURIComponent(meta.id)+'?alt=media');
   const buffer = Buffer.from(await dlRes.arrayBuffer());
   const payload = buildPayload(buffer, preserved, {fileName: meta.name || 'حركات الموردين', driveFileId: meta.id, driveStamp: stamp});
   const wrapper = encryptPayload(payload, key, saltB64);
   await driveFetch('/upload/drive/v3/files/'+encodeURIComponent(SNAPSHOT_FILE_ID)+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(wrapper)});
-  console.log(JSON.stringify({updated:true, rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount}));
+  console.log(JSON.stringify({updated:true, sourceChanged, rows: payload.lastImport.rowCount, vendors: payload.lastImport.vendorCount}));
 }
 main().catch(err=>{ console.error(err.message || err); process.exit(1); });
