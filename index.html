@@ -445,6 +445,37 @@ body.dark .lock{background:radial-gradient(circle at 20% 0%,rgba(168,85,247,.38)
 body.dark .lock-card{background:rgba(15,23,42,.86);color:#f8fafc;border:1px solid rgba(125,211,252,.26);backdrop-filter:blur(18px)}
 @media print{body.dark{background:#fff}.theme-switch{display:none!important}}
 </style>
+
+<style>
+/* Design 6 match — deep purple neon glass */
+body.dark{background:radial-gradient(circle at 18% 0%,rgba(45,212,191,.28),transparent 26rem),radial-gradient(circle at 82% 10%,rgba(168,85,247,.42),transparent 30rem),radial-gradient(circle at 55% 92%,rgba(124,58,237,.28),transparent 34rem),linear-gradient(180deg,#09031c 0%,#07051a 52%,#03020d 100%)}
+body.dark .topbar,body.dark .panel,body.dark .tablewrap,body.dark .cloud-status{background:linear-gradient(145deg,rgba(18,12,43,.78),rgba(5,8,24,.66));border-color:rgba(168,85,247,.30);box-shadow:0 22px 60px rgba(0,0,0,.38),0 0 28px rgba(124,58,237,.14)}
+body.dark .page-head{background:transparent;border:none;box-shadow:none;padding:8px 2px 2px}
+body.dark .page-head h1{font-size:34px;color:#fff;text-shadow:0 0 24px rgba(168,85,247,.30)}
+body.dark .page-head p{color:#c4b5fd}
+body.dark nav.navlist button.active{background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 0 28px rgba(45,212,191,.42)}
+body.dark .theme-switch button.active{background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 0 22px rgba(45,212,191,.42)}
+body.dark .kpi{background:linear-gradient(160deg,rgba(18,12,43,.82),rgba(3,7,18,.72))!important;text-align:center;padding-top:64px}
+body.dark #dash-kpis .kpi:nth-child(1){border:1px solid rgba(45,212,191,.72);box-shadow:0 0 28px rgba(45,212,191,.24),inset 0 0 24px rgba(45,212,191,.07)}
+body.dark #dash-kpis .kpi:nth-child(2){border:1px solid rgba(96,165,250,.72);box-shadow:0 0 28px rgba(96,165,250,.22),inset 0 0 24px rgba(96,165,250,.07)}
+body.dark #dash-kpis .kpi:nth-child(3){border:1px solid rgba(168,85,247,.76);box-shadow:0 0 28px rgba(168,85,247,.26),inset 0 0 24px rgba(168,85,247,.08)}
+body.dark #dash-kpis .kpi:nth-child(4){border:1px solid rgba(45,212,191,.72);box-shadow:0 0 28px rgba(45,212,191,.24),inset 0 0 24px rgba(45,212,191,.07)}
+body.dark #dash-kpis .kpi .val{color:#fff!important;text-shadow:0 0 18px rgba(255,255,255,.20)}
+body.dark #dash-kpis .kpi .lbl{color:#f3f4f6}
+body.dark #dash-kpis .kpi .sub{color:#c4b5fd}
+body.dark #dash-kpis .kpi:after{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background:rgba(45,212,191,.13);color:#2dd4bf;border:1px solid rgba(45,212,191,.28);box-shadow:0 0 18px rgba(45,212,191,.18)}
+body.dark #dash-kpis .kpi:nth-child(1):after{content:"◉"}
+body.dark #dash-kpis .kpi:nth-child(2):after{content:"▤";background:rgba(96,165,250,.13);color:#60a5fa;border-color:rgba(96,165,250,.30);box-shadow:0 0 18px rgba(96,165,250,.18)}
+body.dark #dash-kpis .kpi:nth-child(3):after{content:"▦";background:rgba(168,85,247,.14);color:#c084fc;border-color:rgba(168,85,247,.32);box-shadow:0 0 18px rgba(168,85,247,.20)}
+body.dark #dash-kpis .kpi:nth-child(4):after{content:"⬣"}
+body.dark .design3-latest-item:nth-child(1) .design3-avatar{background:#fb923c;color:#431407}
+body.dark .design3-latest-item:nth-child(2) .design3-avatar{background:#22d3ee;color:#083344}
+body.dark .design3-latest-item:nth-child(3) .design3-avatar{background:#f472b6;color:#500724}
+body.dark .design3-latest-item:nth-child(4) .design3-avatar{background:#60a5fa;color:#172554}
+body.dark .design3-latest-item:nth-child(5) .design3-avatar{background:#a855f7;color:#fff}
+body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rgba(168,85,247,.24);border-radius:999px;padding:4px 10px}
+@media(min-width:901px){body.dark .sidebar{margin:18px;height:calc(100vh - 36px);top:18px;border-radius:24px;background:linear-gradient(180deg,rgba(18,12,43,.86),rgba(5,8,24,.78));border:1px solid rgba(168,85,247,.30);box-shadow:0 24px 60px rgba(0,0,0,.38),0 0 28px rgba(124,58,237,.14)}body.dark .main{padding-top:18px}}
+</style>
 </head>
 <body>
 <div id="lock" class="lock">
@@ -1978,12 +2009,12 @@ function renderDesign3Extras(statements){
   const poly = pts=>pts.map(p=>`${p.x},${p.y}`).join(' ');
   const circles = (pts,color,label)=>pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}"><title>${label} ${p.label}: ${fmtNum(p.value,0)}</title></circle>`).join('');
   const labels = invPts.map(p=>`<text x="${p.x}" y="184" text-anchor="middle" font-size="12" fill="#b6c7e6">${p.label}</text>`).join('');
-  const lineChart = months.length ? `<svg class="design3-linechart" viewBox="0 0 560 190" role="img" aria-label="رسم خطي للفواتير والمدفوعات"><defs><linearGradient id="neonInv" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><linearGradient id="neonPay" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><g stroke="rgba(125,211,252,.16)"><line x1="34" y1="16" x2="526" y2="16"/><line x1="34" y1="64" x2="526" y2="64"/><line x1="34" y1="112" x2="526" y2="112"/><line x1="34" y1="156" x2="526" y2="156"/></g><polyline points="${poly(invPts)}" fill="none" stroke="url(#neonInv)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly(payPts)}" fill="none" stroke="url(#neonPay)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${circles(invPts,'#38bdf8','فواتير')}${circles(payPts,'#2dd4bf','مدفوعات')}${labels}</svg>` : '';
+  const lineChart = months.length ? `<svg class="design3-linechart" viewBox="0 0 560 190" role="img" aria-label="رسم خطي للفواتير والمدفوعات"><defs><linearGradient id="neonInv" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4"/></linearGradient><linearGradient id="neonPay" x1="0" x2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><g stroke="rgba(168,85,247,.18)"><line x1="34" y1="16" x2="526" y2="16"/><line x1="34" y1="64" x2="526" y2="64"/><line x1="34" y1="112" x2="526" y2="112"/><line x1="34" y1="156" x2="526" y2="156"/></g><polyline points="${poly(invPts)}" fill="none" stroke="url(#neonInv)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly(payPts)}" fill="none" stroke="url(#neonPay)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${circles(invPts,'#2dd4bf','فواتير')}${circles(payPts,'#a855f7','مدفوعات')}${labels}</svg>` : '';
   chartEl.innerHTML = months.length ? `<div class="design3-chart">${months.map(m=>{
     const invH = Math.max(4, Math.round(byMonth[m].inv/maxVal*130));
     const payH = Math.max(4, Math.round(byMonth[m].pay/maxVal*130));
     return `<div class="design3-month"><div class="design3-bars"><span class="design3-bar inv" style="height:${invH}px" title="فواتير ${fmtNum(byMonth[m].inv,0)}"></span><span class="design3-bar pay" style="height:${payH}px" title="مدفوعات ${fmtNum(byMonth[m].pay,0)}"></span></div><div class="design3-month-lbl">${design3MonthLabel(m)}</div></div>`;
-  }).join('')}</div>${lineChart}<div class="design3-legend"><span><span class="design3-dot" style="background:#38bdf8"></span>الفواتير</span><span><span class="design3-dot" style="background:#2dd4bf"></span>المدفوعات</span></div>` : '<div class="muted">لا توجد بيانات شهرية بعد.</div>';
+  }).join('')}</div>${lineChart}<div class="design3-legend"><span><span class="design3-dot" style="background:#2dd4bf"></span>الفواتير</span><span><span class="design3-dot" style="background:#a855f7"></span>المدفوعات</span></div>` : '<div class="muted">لا توجد بيانات شهرية بعد.</div>';
 
   const counts = {paid:0, due:0, debit:0};
   statements.forEach(s=>{ counts[design3Status(s).key]++; });
