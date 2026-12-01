@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كشوف حساب الموردين</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://www.googleapis.com">
+<link rel="dns-prefetch" href="https://www.googleapis.com">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
   :root{
@@ -854,12 +854,30 @@ async function saveFile(filename, data, mime){
   a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1000); return true;
 }
-function saveWorkbook(wb, filename){
+async function saveWorkbook(wb, filename){
+  await loadXlsx();
   const buf = XLSX.write(wb, {bookType:'xlsx', type:'array'});
   return saveFile(filename, new Uint8Array(buf), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 
 const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* Excel library is only needed for import/export, so load it on demand instead of blocking first paint. */
+let XLSX_PROMISE = null;
+function loadXlsx(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!XLSX_PROMISE){
+    XLSX_PROMISE = new Promise((resolve, reject)=>{
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js';
+      s.async = true;
+      s.onload = ()=> window.XLSX ? resolve(window.XLSX) : reject(new Error('تعذر تحميل مكتبة Excel'));
+      s.onerror = ()=>{ XLSX_PROMISE = null; reject(new Error('تعذر تحميل مكتبة Excel')); };
+      document.head.appendChild(s);
+    });
+  }
+  return XLSX_PROMISE;
+}
 
 /* =========================================================================
    STATE
@@ -936,6 +954,19 @@ function unpackRows(arr){ return arr.map(a=>{ const o={}; TX_FIELDS.forEach((f,i
 function chunkId(i){ return 'c'+String(i).padStart(4,'0'); }
 function b64(buf){ const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null, b.subarray(i,i+0x8000)); return btoa(s); }
 function unb64(s){ const bin=atob(s); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+async function gzipBytes(bytes){
+  if(typeof CompressionStream==='undefined') return null;
+  try{ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+  catch(e){ return null; }
+}
+async function gunzipBytes(bytes){
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+async function decodePayloadBytes(plain, enc){
+  const bytes = new Uint8Array(plain);
+  const gz = (enc && enc.compression==='gzip') || (bytes.length>2 && bytes[0]===0x1f && bytes[1]===0x8b);
+  return TD.decode(gz ? await gunzipBytes(bytes) : bytes);
+}
 
 async function deriveKey(pw, saltBytes, iter){
   const base = await crypto.subtle.importKey('raw', TE.encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -1028,7 +1059,7 @@ async function loadEncrypted(state, key){
   let plain;
   try{ plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(state.enc.iv)}, key, unb64(ct)); }
   catch(e){ const err = new Error('badkey'); err.badkey = true; throw err; }
-  const p = JSON.parse(TD.decode(plain));
+  const p = JSON.parse(await decodePayloadBytes(plain, state.enc));
   DB.transactions = unpackRows(p.tx||[]);
   DB.vendorMeta = p.vendorMeta||{};
   DB.simulatedEntries = p.simulatedEntries||{};
@@ -1495,7 +1526,8 @@ function parseSourceUpdated(workbook){
 }
 
 // Shared by the manual upload and the Google Drive auto-sync. `src` = {fileName, drive?:{id, stamp}}
-function importWorkbookData(data, src){
+async function importWorkbookData(data, src){
+  await loadXlsx();
   const wb = XLSX.read(data, {type:'array', cellDates:true});
   const rows = parseSheet1(wb);
   if(!rows.length) throw new Error('لم يتم العثور على أي حركات صالحة في شيت الحركات');
@@ -1531,10 +1563,10 @@ document.getElementById('btnImport').addEventListener('click', ()=>{
   const file = input.files[0];
   if(!file){ toast('اختر ملف إكسيل أولًا', true); return; }
   const reader = new FileReader();
-  reader.onload = (e)=>{
+  reader.onload = async (e)=>{
     try{
-      importWorkbookData(new Uint8Array(e.target.result), {fileName: file.name})
-        .then(ok=>{ if(ok) toast('تم استيراد البيانات وحفظها في النسخة المشتركة'); });
+      const ok = await importWorkbookData(new Uint8Array(e.target.result), {fileName: file.name});
+      if(ok) toast('تم استيراد البيانات وحفظها في النسخة المشتركة');
     }catch(err){
       console.error(err);
       document.getElementById('importResult').innerHTML = `<div class="note bad">تعذر الاستيراد: ${err.message}</div>`;
@@ -1583,14 +1615,14 @@ async function driveApi(path, opts){ opts=opts||{}; const res=await fetch('https
 function setEditorMode(isEditor){ CLOUD.canWrite=!!isEditor; document.body.classList.toggle('readonly',!isEditor); setCloudStatus(isEditor?'good':'', isEditor?'وضع المالك — صلاحيات كاملة داخل الأداة.':'نسخة عرض فقط — البيانات لا يمكن حذفها أو تعديلها من هنا.'); const b=document.getElementById('btnDriveSync'); if(b) b.textContent=DRIVE.accessToken?'تحديث من الدرايف الآن':'تسجيل الدخول بـ Google'; }
 async function driveFetchUser(){ const res=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+DRIVE.accessToken}}); if(res.ok){ const u=await res.json(); DRIVE.userEmail=(u.email||'').toLowerCase(); } }
 async function driveFindStateFile(){ if(DRIVE_STATE_FILE_ID){ const res=await driveApi('/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?fields=id,name,modifiedTime,capabilities,trashed'); const f=await res.json(); if(f&&f.id&&!f.trashed){ DRIVE.stateFileId=f.id; return f; } } const q=encodeURIComponent("name='"+DRIVE_STATE_FILE_NAME+"' and trashed=false"); const res=await driveApi('/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime,capabilities)&pageSize=5&corpora=allDrives&includeItemsFromAllDrives=true&supportsAllDrives=true'); const j=await res.json(); const f=(j.files||[])[0]; DRIVE.stateFileId=f?f.id:null; return f||null; }
-async function decryptSnapshotPayload(st, key){ let plain; try{ plain=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(st.enc.iv)}, key, unb64(st.ct)); }catch(e){ const err=new Error('badkey'); err.badkey=true; throw err; } return JSON.parse(TD.decode(plain)); }
+async function decryptSnapshotPayload(st, key){ let plain; try{ plain=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(st.enc.iv)}, key, unb64(st.ct)); }catch(e){ const err=new Error('badkey'); err.badkey=true; throw err; } return JSON.parse(await decodePayloadBytes(plain, st.enc)); }
 async function decryptSnapshot(st, key){ const p=await decryptSnapshotPayload(st,key); DB.transactions=unpackRows(p.tx||[]); DB.vendorMeta=p.vendorMeta||{}; DB.simulatedEntries=p.simulatedEntries||{}; DB.lastImport=p.lastImport||null; CLOUD.state=st; return true; }
 async function driveLoadSharedState(){ try{ const f=await driveFindStateFile(); if(!f) return true; const res=await driveApi('/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media'); const st=await res.json(); CLOUD.state=st; if(st.emergencyWiped){ DRIVE.emergencyWiped=true; DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; refreshActivePage(); setDriveUi('bad','تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك الاستيراد.'); return false; } DRIVE.emergencyWiped=false; if(st.ct){ if(CLOUD.key){ const p=await decryptSnapshotPayload(st,CLOUD.key); if(p.vendorMeta) DB.vendorMeta={...DB.vendorMeta,...p.vendorMeta}; if(p.simulatedEntries) DB.simulatedEntries=p.simulatedEntries; } return true; } if(st.vendorMeta) DB.vendorMeta={...DB.vendorMeta,...st.vendorMeta}; if(st.simulatedEntries) DB.simulatedEntries=st.simulatedEntries; return true; }catch(e){ console.warn('تعذر تحميل حالة الأداة المشتركة',e); setDriveUi('bad','تعذر التأكد من حالة الأداة على Drive — العرض متوقف مؤقتًا حتى ينجح الفحص.'); return false; } }
 async function driveEnsureStateShared(fileId){ if(!fileId||!CLOUD.canWrite) return; try{ const res=await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions?fields=permissions(id,type,role,allowFileDiscovery)'); const j=await res.json(); const hasAnyone=(j.permissions||[]).some(p=>p.type==='anyone' && (p.role==='reader'||p.role==='commenter'||p.role==='writer')); if(!hasAnyone){ await driveApi('/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:true})}); } }catch(e){ console.warn('تعذر ضبط مشاركة حالة الأداة',e); } }
 async function driveSaveStateBody(body){ const f=DRIVE.stateFileId?{id:DRIVE.stateFileId}:await driveFindStateFile(); if(f&&f.id){ await driveApi('/upload/drive/v3/files/'+encodeURIComponent(f.id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body}); DRIVE.stateFileId=f.id; } else { const boundary='vendorstate'+Date.now(); const CRLF=String.fromCharCode(13,10); const multipart='--'+boundary+CRLF+'Content-Type: application/json; charset=UTF-8'+CRLF+CRLF+JSON.stringify({name:DRIVE_STATE_FILE_NAME,mimeType:'application/json'})+CRLF+'--'+boundary+CRLF+'Content-Type: application/json'+CRLF+CRLF+body+CRLF+'--'+boundary+'--'; const res=await driveApi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:multipart}); const j=await res.json(); DRIVE.stateFileId=j.id; } await driveEnsureStateShared(DRIVE.stateFileId); return true; }
 async function driveFindFileByName(name){ const q=encodeURIComponent("name='"+name+"' and trashed=false"); const res=await driveApi('/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=5&spaces=drive'); const j=await res.json(); return (j.files&&j.files[0])||null; }
 async function driveSaveUpdaterKey(){ if(!CLOUD.key||!CLOUD.salt||!DRIVE.accessToken) return false; const raw=await crypto.subtle.exportKey('raw',CLOUD.key); const body=JSON.stringify({version:1,salt:CLOUD.salt,key:b64(raw),updatedAt:new Date().toISOString()}); const f=await driveFindFileByName(DRIVE_UPDATER_KEY_FILE_NAME); let id; if(f&&f.id){ await driveApi('/upload/drive/v3/files/'+encodeURIComponent(f.id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body}); id=f.id; } else { const boundary='vendorkey'+Date.now(); const CRLF=String.fromCharCode(13,10); const multipart='--'+boundary+CRLF+'Content-Type: application/json; charset=UTF-8'+CRLF+CRLF+JSON.stringify({name:DRIVE_UPDATER_KEY_FILE_NAME,mimeType:'application/json'})+CRLF+'--'+boundary+CRLF+'Content-Type: application/json'+CRLF+CRLF+body+CRLF+'--'+boundary+'--'; const res=await driveApi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:multipart}); const j=await res.json(); id=j.id; } await driveApi('/drive/v3/files/'+encodeURIComponent(id)+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:UPDATER_SERVICE_ACCOUNT})}); return true; }
-async function publishEncryptedSnapshot(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return false; try{ let wrapper; if(DRIVE.emergencyWiped){ wrapper={version:2,emergencyWiped:true,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; } else { if(!CLOUD.key||!CLOUD.salt) return false; const iv=crypto.getRandomValues(new Uint8Array(12)); const payload={tx:packRows(DB.transactions),vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport}; const ct=b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},CLOUD.key,TE.encode(JSON.stringify(payload)))); wrapper={version:2,emergencyWiped:false,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail,enc:{alg:'AES-GCM-256',kdf:'PBKDF2-SHA256',iter:KDF_ITER,salt:CLOUD.salt,iv:b64(iv)},ct}; } const ok=await driveSaveStateBody(JSON.stringify(wrapper)); if(ok){ CLOUD.state=wrapper; let keyOk=false; if(!DRIVE.emergencyWiped){ try{ keyOk=await driveSaveUpdaterKey(); }catch(e){ console.error(e); } } setDriveUi('ok','تم نشر النسخة المشفرة بالباسوورد. معرف ملف النسخة: '+DRIVE.stateFileId+(keyOk?' وتم تجهيز التحديث التلقائي.':'')); } return ok; }catch(e){ console.error(e); toast('تعذر نشر النسخة المشفرة على Drive: '+driveErrorText(e),true); return false; } }
+async function publishEncryptedSnapshot(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return false; try{ let wrapper; if(DRIVE.emergencyWiped){ wrapper={version:2,emergencyWiped:true,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; } else { if(!CLOUD.key||!CLOUD.salt) return false; const iv=crypto.getRandomValues(new Uint8Array(12)); const payload={tx:packRows(DB.transactions),vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport}; const payloadBytes=TE.encode(JSON.stringify(payload)); const gz=await gzipBytes(payloadBytes); const compressed=!!(gz&&gz.length<payloadBytes.length); const ct=b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},CLOUD.key,compressed?gz:payloadBytes)); wrapper={version:2,emergencyWiped:false,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail,enc:{alg:'AES-GCM-256',kdf:'PBKDF2-SHA256',iter:KDF_ITER,salt:CLOUD.salt,iv:b64(iv),...(compressed?{compression:'gzip'}:{})},ct}; } const ok=await driveSaveStateBody(JSON.stringify(wrapper)); if(ok){ CLOUD.state=wrapper; let keyOk=false; if(!DRIVE.emergencyWiped){ try{ keyOk=await driveSaveUpdaterKey(); }catch(e){ console.error(e); } } setDriveUi('ok','تم نشر النسخة المشفرة بالباسوورد. معرف ملف النسخة: '+DRIVE.stateFileId+(keyOk?' وتم تجهيز التحديث التلقائي.':'')); } return ok; }catch(e){ console.error(e); toast('تعذر نشر النسخة المشفرة على Drive: '+driveErrorText(e),true); return false; } }
 async function driveSaveSharedState(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return true; if(CLOUD.key&&CLOUD.salt) return publishEncryptedSnapshot(); if(CLOUD.state&&CLOUD.state.ct){ toast('افتح الأداة بالباسوورد الأول قبل الحفظ عشان قيود المحاكاة ما تضيعش',true); return false; } try{ const payload={version:1,emergencyWiped:!!DRIVE.emergencyWiped,vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; return await driveSaveStateBody(JSON.stringify(payload)); }catch(e){ console.error(e); toast('تعذر حفظ حالة الأداة على Drive: '+driveErrorText(e),true); return false; } }
 let VIEWER_TIMER=null;
 async function refreshSnapshotViewer(){ if(!DRIVE_STATE_FILE_ID||!GOOGLE_API_KEY||!CLOUD.key) return; try{ const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?alt=media&key='+encodeURIComponent(GOOGLE_API_KEY), {cache:'no-store'}); if(!res.ok) return; const st=await res.json(); if(st.emergencyWiped){ CLOUD.state=st; DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; refreshActivePage(); await showLock('wait',{msg:'تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك النشر.'}); return; } if(!st.ct) return; if(CLOUD.state && st.updatedAt===CLOUD.state.updatedAt) return; try{ await decryptSnapshot(st,CLOUD.key); CLOUD.salt=st.enc.salt; refreshActivePage(); }catch(e){ if(e&&e.badkey){ forgetKey(); CLOUD.key=null; CLOUD.state=st; const ok=await showLock('unlock'); if(ok) enterViewerMode(); } } }catch(e){ console.warn('تعذر تحديث النسخة المشفرة',e); } }
@@ -1618,7 +1650,28 @@ function loadGoogleIdentityServices(){
     check();
   });
 }
-async function initDriveSync(){ const panel=document.getElementById('drivePanel'); if(panel) panel.style.display=''; const btn=document.getElementById('btnDriveSync'); if(!GOOGLE_CLIENT_ID){ if(btn) btn.disabled=true; setDriveUi('bad','ربط Google Drive محتاج إعداد Google OAuth Client ID قبل تشغيله.'); return; } if(DRIVE.tokenClient){ if(btn) btn.disabled=false; setDriveUi('','سجل دخولك بـ Google عشان الأداة تقرا شيت "حركات الموردين".'); return; } if(btn) btn.disabled=true; setDriveUi('','جارٍ تحميل مكتبة تسجيل دخول Google...'); const loaded = await loadGoogleIdentityServices(); if(!loaded){ if(btn){ btn.disabled=false; btn.onclick=()=>initDriveSync(); } setDriveUi('bad','مكتبة تسجيل دخول Google لم تُحمّل بعد — دوس الزر للمحاولة تاني أو حدّث الصفحة.'); return; } if(btn) btn.disabled=false; DRIVE.tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GOOGLE_SCOPES,callback:async(resp)=>{ if(resp&&resp.access_token){ DRIVE.accessToken=resp.access_token; await driveFetchUser(); setEditorMode(OWNER_EMAILS.includes(DRIVE.userEmail)); driveCheck(false); } else { setDriveUi('bad','تسجيل دخول Google لم يكتمل.'); } }}); if(btn) btn.onclick=()=>{ if(DRIVE.accessToken) driveCheck(true); else DRIVE.tokenClient.requestAccessToken({prompt:'consent'}); }; if(DRIVE.timer) clearInterval(DRIVE.timer); DRIVE.timer=setInterval(()=>{ if(document.visibilityState==='visible'&&DRIVE.accessToken) driveCheck(false); },DRIVE_POLL_MS); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&DRIVE.accessToken&&(!DRIVE.lastCheck||Date.now()-DRIVE.lastCheck.getTime()>DRIVE_POLL_MS)) driveCheck(false); }); setDriveUi('','سجل دخولك بـ Google عشان الأداة تقرا شيت "حركات الموردين".'); }
+async function ensureGoogleTokenClient(){
+  if(DRIVE.tokenClient) return true;
+  const btn=document.getElementById('btnDriveSync');
+  if(btn) btn.disabled=true;
+  setDriveUi('','جارٍ تحميل مكتبة تسجيل دخول Google...');
+  const loaded = await loadGoogleIdentityServices();
+  if(!loaded){ if(btn) btn.disabled=false; setDriveUi('bad','مكتبة تسجيل دخول Google لم تُحمّل بعد — دوس الزر للمحاولة تاني أو حدّث الصفحة.'); return false; }
+  DRIVE.tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GOOGLE_SCOPES,callback:async(resp)=>{ if(resp&&resp.access_token){ DRIVE.accessToken=resp.access_token; await driveFetchUser(); setEditorMode(OWNER_EMAILS.includes(DRIVE.userEmail)); driveCheck(false); } else { setDriveUi('bad','تسجيل دخول Google لم يكتمل.'); } }});
+  if(btn) btn.disabled=false;
+  if(DRIVE.timer) clearInterval(DRIVE.timer);
+  DRIVE.timer=setInterval(()=>{ if(document.visibilityState==='visible'&&DRIVE.accessToken) driveCheck(false); },DRIVE_POLL_MS);
+  if(!DRIVE.visibilityBound){ DRIVE.visibilityBound=true; document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&DRIVE.accessToken&&(!DRIVE.lastCheck||Date.now()-DRIVE.lastCheck.getTime()>DRIVE_POLL_MS)) driveCheck(false); }); }
+  setDriveUi('','سجل دخولك بـ Google عشان الأداة تقرا شيت "حركات الموردين".');
+  return true;
+}
+function initDriveSync(){
+  const panel=document.getElementById('drivePanel'); if(panel) panel.style.display='';
+  const btn=document.getElementById('btnDriveSync');
+  if(!GOOGLE_CLIENT_ID){ if(btn) btn.disabled=true; setDriveUi('bad','ربط Google Drive محتاج إعداد Google OAuth Client ID قبل تشغيله.'); return; }
+  if(btn){ btn.disabled=false; btn.onclick=async()=>{ if(DRIVE.accessToken){ driveCheck(true); return; } if(await ensureGoogleTokenClient()) DRIVE.tokenClient.requestAccessToken({prompt:'consent'}); }; }
+  setDriveUi('','سجل دخولك بـ Google عشان الأداة تقرا شيت "حركات الموردين".');
+}
 function renderImportMeta(){
   const el = document.getElementById('importMeta');
   if(!DB.lastImport){ el.textContent = 'لا يوجد استيراد بعد.'; return; }
@@ -2218,12 +2271,13 @@ document.getElementById('stmt-clear').addEventListener('click', ()=>{
   document.getElementById('stmt-to').value='';
   renderStatementBody();
 });
-document.getElementById('stmt-export').addEventListener('click', ()=>{
+document.getElementById('stmt-export').addEventListener('click', async ()=>{
   const code = document.getElementById('stmt-vendor').value;
   if(!code){ toast('اختر مورد أولًا', true); return; }
   const from = document.getElementById('stmt-from').value || null;
   const to = document.getElementById('stmt-to').value || null;
   const st = buildStatement(code, from, to);
+  await loadXlsx();
   exportStatementExcel(st);
 });
 
@@ -2345,10 +2399,11 @@ document.getElementById('sim-clear-all').addEventListener('click', async ()=>{
   renderSimulatorBody();
   updateSimPreview();
 });
-document.getElementById('sim-export').addEventListener('click', ()=>{
+document.getElementById('sim-export').addEventListener('click', async ()=>{
   const code = currentSimVendor();
   if(!code){ toast('اختر مورد أولًا', true); return; }
   const st = buildStatement(code, null, null, DB.simulatedEntries[code]||[]);
+  await loadXlsx();
   exportStatementExcel(st, true);
 });
 
@@ -2502,7 +2557,8 @@ function renderSummaryTable(containerId, tableId, rows, rerenderFn){
 function renderSummaryPage(){
   renderSummaryTable('summary-body', 'summary-table', buildSummaryRows(null, null), renderSummaryPage);
 }
-document.getElementById('summary-export').addEventListener('click', ()=>{
+document.getElementById('summary-export').addEventListener('click', async ()=>{
+  await loadXlsx();
   exportSummaryExcel(summaryScope('summary-table', buildSummaryRows(null,null)), 'ملخص حسابات الموردين');
 });
 
@@ -2512,10 +2568,11 @@ function renderPeriodSummaryPage(){
   renderSummaryTable('psum-body', 'psum-table', buildSummaryRows(from, to), renderPeriodSummaryPage);
 }
 document.getElementById('psum-run').addEventListener('click', renderPeriodSummaryPage);
-document.getElementById('psum-export').addEventListener('click', ()=>{
+document.getElementById('psum-export').addEventListener('click', async ()=>{
   const from = document.getElementById('psum-from').value || null;
   const to = document.getElementById('psum-to').value || null;
   const label = `ملخص الموردين ${from||'البداية'} إلى ${to||'الآن'}`;
+  await loadXlsx();
   exportSummaryExcel(summaryScope('psum-table', buildSummaryRows(from,to)), label);
 });
 
@@ -2674,9 +2731,10 @@ function runInvoicesReport(){
 document.getElementById('inv-vendor').addEventListener('change', runInvoicesReport);
 document.getElementById('inv-year').addEventListener('change', runInvoicesReport);
 document.getElementById('inv-basis').addEventListener('change', runInvoicesReport);
-document.getElementById('inv-export').addEventListener('click', ()=>{
+document.getElementById('inv-export').addEventListener('click', async ()=>{
   runInvoicesReport();
   const rows = tState('inv-table').lastRows || [];
+  await loadXlsx();
   exportMonthlyExcel(rows, 'تقرير الفواتير الشهري', 'قيمة الفواتير');
 });
 
@@ -2696,9 +2754,10 @@ function runPaymentsReport(){
 document.getElementById('pay-vendor').addEventListener('change', runPaymentsReport);
 document.getElementById('pay-year').addEventListener('change', runPaymentsReport);
 document.getElementById('pay-basis').addEventListener('change', runPaymentsReport);
-document.getElementById('pay-export').addEventListener('click', ()=>{
+document.getElementById('pay-export').addEventListener('click', async ()=>{
   runPaymentsReport();
   const rows = tState('pay-table').lastRows || [];
+  await loadXlsx();
   exportMonthlyExcel(rows, 'تقرير المسدد الشهري', 'قيمة المسدد');
 });
 
@@ -2810,7 +2869,7 @@ function runInvPayReport(){
   });
 }
 ['ip-vendor','ip-year','ip-basis'].forEach(i=>document.getElementById(i).addEventListener('change', runInvPayReport));
-document.getElementById('ip-export').addEventListener('click', ()=>{
+document.getElementById('ip-export').addEventListener('click', async ()=>{
   runInvPayReport();
   const rows = tState('ip-table').lastRows || [];
   const label = 'الفواتير والمسدد الشهري';
@@ -2824,6 +2883,7 @@ document.getElementById('ip-export').addEventListener('click', ()=>{
     per.forEach(t=>{ totRows.push(aoa.length); aoa.push(line([`إجمالي ${curLabel(t.cur)} (${t.cur})`,'','',''], t.cur, t)); });
     if(per.length>1){ totRows.push(aoa.length); aoa.push(line(['الإجمالي العام','','',''], 'EGP', grand)); }
   }
+  await loadXlsx();
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = [{wch:14},{wch:28},{wch:8},{wch:10},{wch:11},{wch:11},{wch:20},{wch:20},{wch:20},{wch:18},{wch:18},{wch:18}];
   ws['!merges'] = totRows.map(r=>({s:{r,c:0}, e:{r,c:3}}));

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import XLSX from 'xlsx';
 
 const TX_FIELDS = ['vendor','voucher','dateStr','invoice','desc','currency','amtNative','amtEgp'];
@@ -161,9 +162,12 @@ function encryptPayload(payload, key, saltB64){
   const salt = saltB64 ? Buffer.from(saltB64, 'base64') : crypto.randomBytes(16);
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const ct = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final(), cipher.getAuthTag()]);
+  const plain = Buffer.from(JSON.stringify(payload), 'utf8');
+  const gz = zlib.gzipSync(plain, {level:9});
+  const compressed = gz.length < plain.length;
+  const ct = Buffer.concat([cipher.update(compressed ? gz : plain), cipher.final(), cipher.getAuthTag()]);
   return { version:2, emergencyWiped:false, updatedAt:new Date().toISOString(), updatedBy:'github-actions',
-    enc:{alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter:KDF_ITER, salt:salt.toString('base64'), iv:iv.toString('base64')},
+    enc:{alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter:KDF_ITER, salt:salt.toString('base64'), iv:iv.toString('base64'), ...(compressed ? {compression:'gzip'} : {})},
     ct: ct.toString('base64') };
 }
 function decryptWrapper(wrapper, key){
@@ -175,7 +179,8 @@ function decryptWrapper(wrapper, key){
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
   decipher.setAuthTag(tag);
   const plain = Buffer.concat([decipher.update(ct), decipher.final()]);
-  return JSON.parse(plain.toString('utf8'));
+  const gz = (wrapper.enc && wrapper.enc.compression === 'gzip') || (plain.length > 2 && plain[0] === 0x1f && plain[1] === 0x8b);
+  return JSON.parse((gz ? zlib.gunzipSync(plain) : plain).toString('utf8'));
 }
 async function driveFetch(path, opts={}){
   const res = await fetch('https://www.googleapis.com'+path, {...opts, headers:{...(opts.headers||{}), Authorization:'Bearer '+ACCESS_TOKEN}});
