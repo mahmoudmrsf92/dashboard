@@ -476,6 +476,94 @@ body.dark .design3-latest-item:nth-child(5) .design3-avatar{background:#a855f7;c
 body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rgba(168,85,247,.24);border-radius:999px;padding:4px 10px}
 @media(min-width:901px){body.dark .sidebar{margin:18px;height:calc(100vh - 36px);top:18px;border-radius:24px;background:linear-gradient(180deg,rgba(18,12,43,.86),rgba(5,8,24,.78));border:1px solid rgba(168,85,247,.30);box-shadow:0 24px 60px rgba(0,0,0,.38),0 0 28px rgba(124,58,237,.14)}body.dark .main{padding-top:18px}}
 </style>
+
+<style>
+/* ===== Device choice + mobile shape 1 (large clear cards) ===== */
+.device-choice{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 20% 0%,rgba(125,211,252,.55),transparent 28rem),linear-gradient(160deg,#dbeafe,#eff6ff 58%,#ffffff)}
+.device-choice-card{width:min(680px,100%);background:rgba(255,255,255,.94);border:1px solid #bfdbfe;border-radius:28px;padding:28px;box-shadow:0 28px 70px rgba(18,58,122,.20);text-align:center}
+.device-choice-card h2{margin:0 0 8px;font-size:32px;color:#123a7a}
+.device-choice-card p{margin:0;color:#475569;font-size:16px;line-height:1.7}
+.device-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.device-choice-btn{all:unset;cursor:pointer;border-radius:22px;padding:26px 16px;background:linear-gradient(145deg,#2563eb,#0b5ed7);color:#fff;box-shadow:0 16px 34px rgba(11,94,215,.26);font-size:28px;font-weight:900;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.device-choice-btn small{font-size:14px;font-weight:700;opacity:.92}
+.device-choice-btn.laptop{background:#fff;color:#123a7a;border:2px solid #93c5fd;box-shadow:0 14px 30px rgba(18,58,122,.12)}
+.device-choice-btn:active{transform:scale(.99)}
+.device-switch-bar{display:none;position:sticky;top:8px;z-index:80;justify-content:flex-end;margin-bottom:12px}
+body.device-chosen .device-switch-bar{display:flex}
+.device-switch{display:inline-flex;gap:4px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow-sm)}
+.device-switch button{all:unset;cursor:pointer;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:900;color:var(--brand-dark);min-height:40px;display:inline-flex;align-items:center}
+.device-switch button.active{background:linear-gradient(135deg,#0b5ed7,#1d4ed8);color:#fff;box-shadow:0 8px 18px rgba(11,94,215,.24)}
+.mobile-view{display:none}
+.mobile-bottom-nav{display:none}
+body.device-mobile{background:linear-gradient(180deg,#dbeafe 0%,#eff6ff 42%,#f8fafc 100%)}
+body.device-mobile .app{display:block;min-height:100vh}
+body.device-mobile .sidebar,body.device-mobile .topbar,body.device-mobile .install-tip,body.device-mobile .readonly-note,body.device-mobile #page-dashboard .page-head,body.device-mobile #dash-empty,body.device-mobile #dash-content{display:none!important}
+body.device-mobile .main{max-width:560px;margin:0 auto;padding:12px 12px 96px}
+body.device-mobile .cloud-status{display:block;text-align:center;border-radius:16px;margin-bottom:12px}
+body.device-mobile .mobile-view{display:block}
+.mobile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.mobile-head h1{margin:0;font-size:28px;color:#123a7a;line-height:1.25}
+.mobile-head p{margin:3px 0 0;color:#64748b;font-size:13px;font-weight:700}
+.mobile-theme-btn{all:unset;cursor:pointer;flex:none;background:#fff;border:1px solid #bfdbfe;color:#123a7a;border-radius:999px;padding:10px 14px;font-weight:900;min-height:42px;box-shadow:0 8px 20px rgba(18,58,122,.10)}
+.mobile-search{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #bfdbfe;border-radius:999px;padding:5px 16px;box-shadow:0 10px 24px rgba(18,58,122,.10);margin-bottom:14px}
+.mobile-search span{color:#2563eb;font-size:21px;font-weight:900}
+.mobile-search input{flex:1;min-width:0;border:none!important;background:transparent!important;box-shadow:none!important;padding:11px 0!important;font-size:16px!important;color:#17233b}
+.mobile-search input:focus{outline:none!important}
+.mobile-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.mobile-total{background:#fff;border:1px solid #dbeafe;border-radius:22px;padding:18px 14px;text-align:center;box-shadow:0 12px 28px rgba(18,58,122,.10);min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.mobile-total:first-child{background:linear-gradient(145deg,#bfdbfe,#dbeafe)}
+.mobile-total .ic{font-size:30px;line-height:1}
+.mobile-total .lbl{font-size:16px;font-weight:900;color:#123a7a}
+.mobile-total .val{font-size:30px;font-weight:950;color:#123a7a;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+.mobile-total .unit{font-size:13px;font-weight:800;color:#475569}
+.mobile-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.mobile-section-head h2{margin:0;font-size:25px;color:#123a7a}
+.mobile-section-head span{color:#64748b;font-size:13px;font-weight:800}
+.mobile-cards{display:flex;flex-direction:column;gap:14px}
+.mobile-vendor-card{background:#fff;border:1px solid #dbeafe;border-radius:22px;padding:17px;box-shadow:0 12px 28px rgba(18,58,122,.10)}
+.mobile-vendor-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.mobile-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:950}
+.mobile-vendor-name{flex:1;min-width:0;font-size:20px;font-weight:950;color:#17233b;line-height:1.35;overflow-wrap:anywhere}
+.mobile-vendor-code{font-size:12px;color:#64748b;font-weight:800;margin-top:2px}
+.mobile-vendor-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mobile-vendor-nums div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:15px;padding:10px 5px;text-align:center;min-width:0}
+.mobile-vendor-nums span{display:block;font-size:12px;color:#64748b;font-weight:900;margin-bottom:4px}
+.mobile-vendor-nums b{display:block;font-size:16px;color:#123a7a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mobile-native-line{background:#eff6ff;border-radius:13px;padding:9px 11px;color:#1d4ed8;font-size:13px;font-weight:900;text-align:center;margin-bottom:12px}
+.mobile-vendor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mobile-status{border-radius:999px;padding:7px 12px;font-size:13px;font-weight:950;white-space:nowrap}
+.mobile-status.paid{background:#dcfce7;color:#15803d}.mobile-status.due{background:#fee2e2;color:#b91c1c}.mobile-status.debit{background:#dbeafe;color:#1d4ed8}.mobile-status.suspended{background:#fef3c7;color:#92400e}
+.mobile-open-btn{all:unset;cursor:pointer;background:#2563eb;color:#fff;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:950;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(37,99,235,.24)}
+.mobile-empty{background:#fff;border:1px dashed #93c5fd;border-radius:22px;padding:28px 16px;text-align:center;color:#64748b;font-weight:800}
+body.device-mobile .mobile-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset-inline:0;bottom:0;z-index:90;background:rgba(255,255,255,.97);border-top:1px solid #bfdbfe;box-shadow:0 -12px 32px rgba(18,58,122,.14);padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))}
+.mobile-bottom-nav button{all:unset;cursor:pointer;min-height:52px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#64748b;font-size:12px;font-weight:900}
+.mobile-bottom-nav button .ic{font-size:19px;line-height:1}
+.mobile-bottom-nav button.active{color:#0b5ed7;background:#dbeafe}
+body.dark .device-choice{background:radial-gradient(circle at 18% 0%,rgba(45,212,191,.28),transparent 26rem),radial-gradient(circle at 82% 10%,rgba(168,85,247,.42),transparent 30rem),linear-gradient(160deg,#09031c,#07051a 58%,#03020d)}
+body.dark .device-choice-card{background:linear-gradient(145deg,rgba(18,12,43,.92),rgba(5,8,24,.88));border-color:rgba(168,85,247,.42);box-shadow:0 28px 70px rgba(0,0,0,.48),0 0 34px rgba(124,58,237,.24)}
+body.dark .device-choice-card h2{color:#fff}body.dark .device-choice-card p{color:#c4b5fd}
+body.dark .device-choice-btn{background:linear-gradient(145deg,#0f766e,#14b8a6);box-shadow:0 0 30px rgba(45,212,191,.34)}
+body.dark .device-choice-btn.laptop{background:rgba(15,23,42,.78);color:#e0f2fe;border-color:rgba(168,85,247,.48);box-shadow:0 0 26px rgba(124,58,237,.24)}
+body.dark .device-switch{background:rgba(15,23,42,.82);border-color:rgba(168,85,247,.36)}
+body.dark .device-switch button{color:#dbeafe}body.dark .device-switch button.active{background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 0 22px rgba(45,212,191,.40)}
+body.dark.device-mobile{background:radial-gradient(circle at 18% 0%,rgba(45,212,191,.24),transparent 24rem),radial-gradient(circle at 85% 8%,rgba(168,85,247,.36),transparent 28rem),linear-gradient(180deg,#09031c,#07051a 58%,#03020d)}
+body.dark .mobile-head h1,body.dark .mobile-section-head h2{color:#fff;text-shadow:0 0 20px rgba(168,85,247,.34)}
+body.dark .mobile-head p,body.dark .mobile-section-head span{color:#c4b5fd}
+body.dark .mobile-theme-btn,body.dark .mobile-search,body.dark .mobile-total,body.dark .mobile-vendor-card,body.dark .mobile-empty{background:linear-gradient(145deg,rgba(18,12,43,.88),rgba(5,8,24,.78));border-color:rgba(168,85,247,.36);box-shadow:0 18px 44px rgba(0,0,0,.36),0 0 26px rgba(124,58,237,.16);color:#f8fafc}
+body.dark .mobile-total:first-child{background:linear-gradient(145deg,rgba(15,118,110,.42),rgba(18,12,43,.88));border-color:rgba(45,212,191,.48)}
+body.dark .mobile-total .lbl,body.dark .mobile-total .val{color:#fff}body.dark .mobile-total .unit{color:#c4b5fd}
+body.dark .mobile-search input{color:#f8fafc}body.dark .mobile-search span{color:#2dd4bf}
+body.dark .mobile-vendor-name{color:#fff}body.dark .mobile-vendor-code{color:#a5b4fc}
+body.dark .mobile-avatar{background:linear-gradient(145deg,#0f766e,#14b8a6);box-shadow:0 0 22px rgba(45,212,191,.38)}
+body.dark .mobile-vendor-nums div{background:rgba(2,6,23,.52);border-color:rgba(125,211,252,.20)}
+body.dark .mobile-vendor-nums span{color:#a5b4fc}body.dark .mobile-vendor-nums b{color:#fff}
+body.dark .mobile-native-line{background:rgba(56,189,248,.13);color:#7dd3fc}
+body.dark .mobile-open-btn{background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 0 24px rgba(45,212,191,.34)}
+body.dark.device-mobile .mobile-bottom-nav{background:rgba(7,5,26,.97);border-top-color:rgba(168,85,247,.38);box-shadow:0 -12px 34px rgba(0,0,0,.42),0 0 26px rgba(124,58,237,.18)}
+body.dark .mobile-bottom-nav button{color:#a5b4fc}body.dark .mobile-bottom-nav button.active{color:#5eead4;background:rgba(20,184,166,.16)}
+@media(max-width:560px){.device-choice{padding:12px}.device-choice-card{padding:22px 16px}.device-choice-card h2{font-size:27px}.device-choice-grid{grid-template-columns:1fr;gap:12px}.device-choice-btn{min-height:92px;font-size:25px}.mobile-total .val{font-size:25px}.mobile-vendor-nums b{font-size:14px}.mobile-vendor-foot{align-items:stretch}.mobile-status{display:inline-flex;align-items:center}.mobile-open-btn{flex:1}}
+@media print{.device-choice,.device-switch-bar,.mobile-view,.mobile-bottom-nav{display:none!important}body.device-mobile .sidebar{display:none!important}body.device-mobile #dash-content{display:block!important}body.device-mobile .main{max-width:none;padding:0}}
+</style>
 </head>
 <body>
 <div id="lock" class="lock">
@@ -494,6 +582,17 @@ body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rg
         <button type="button" class="btn secondary" id="lockCancel" style="display:none">إلغاء</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div id="deviceChoice" class="device-choice" role="dialog" aria-modal="true" aria-labelledby="deviceChoiceTitle">
+  <div class="device-choice-card">
+    <h2 id="deviceChoiceTitle">تفتح إزاي؟</h2>
+    <p>نفس البيانات والتحديث، اختار الشكل المناسب لجهازك.</p>
+    <div class="device-choice-grid">
+      <button type="button" class="device-choice-btn" id="chooseMobileBtn">موبايل<small>كروت كبيرة وواضحة</small></button>
+      <button type="button" class="device-choice-btn laptop" id="chooseLaptopBtn">لابتوب<small>الشكل العادي الكامل</small></button>
+    </div>
   </div>
 </div>
 <div class="app">
@@ -520,6 +619,12 @@ body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rg
   </div>
 
   <div class="main">
+    <div class="device-switch-bar" aria-label="تبديل شكل العرض">
+      <div class="device-switch" role="group" aria-label="موبايل أو لابتوب">
+        <button type="button" id="deviceMobileBtn" aria-pressed="false">موبايل</button>
+        <button type="button" id="deviceLaptopBtn" aria-pressed="false">لابتوب</button>
+      </div>
+    </div>
     <div class="topbar">
       <div class="topbar-brand"><div class="topbar-logo">▦</div><div><div class="topbar-title">كشوف حساب الموردين</div><div class="topbar-sub">بحث سريع ومتابعة عملية للحسابات</div></div></div>
       <label class="topbar-search"><span>⌕</span><input type="text" id="globalSearch" placeholder="ابحث عن مورد، فاتورة، أو رقم كشف..."></label>
@@ -538,6 +643,16 @@ body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rg
       <div class="page-head">
         <div><h1>لوحة التحكم</h1><p>نظرة عامة على بيانات الموردين المستوردة — اضغط على أي مورد لفتح كشف حسابه</p></div>
       </div>
+      <section class="mobile-view" id="mobileView" aria-label="عرض الموبايل">
+        <div class="mobile-head">
+          <div><h1>كشوف حساب الموردين</h1><p>نفس البيانات والتحديث</p></div>
+          <button type="button" class="mobile-theme-btn" id="mobileThemeBtn">ليلي نيون</button>
+        </div>
+        <label class="mobile-search"><span aria-hidden="true">⌕</span><input type="text" id="mobileSearch" placeholder="ابحث عن مورد..." autocomplete="off"></label>
+        <div class="mobile-totals" id="mobileTotals"></div>
+        <div class="mobile-section-head"><h2>الموردين</h2><span id="mobileVendorCount"></span></div>
+        <div class="mobile-cards" id="mobileCards"></div>
+      </section>
       <div id="dash-empty" class="panel empty" style="display:none">
         <div class="big">📂</div>
         <div>لا توجد بيانات بعد. ابدأ من صفحة "استيراد البيانات".</div>
@@ -823,6 +938,13 @@ body.dark .design3-legend span{background:rgba(15,23,42,.66);border:1px solid rg
   </div>
 </div>
 
+
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="تنقل الموبايل">
+  <button type="button" data-mobile-page="dashboard" class="active"><span class="ic">⌂</span>الرئيسية</button>
+  <button type="button" data-mobile-page="payments"><span class="ic">▦</span>المدفوعات</button>
+  <button type="button" data-mobile-page="directory"><span class="ic">☰</span>الموردين</button>
+  <button type="button" data-mobile-page="statement"><span class="ic">▤</span>كشف الحساب</button>
+</nav>
 <div id="dlg" class="lock dlg" style="display:none">
   <div class="lock-card">
     <h2 id="dlgTitle"></h2>
@@ -1173,7 +1295,7 @@ async function initCloud(){
   });
 
   const localMode = ()=>{ hideLock(); CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); setCloudStatus('','المالك يسجل دخوله بـ Google وينشر النسخة المشفرة بالباسوورد.'); };
-  if(CLOUD.embedded){ hideLock(); document.body.classList.add('localmode'); setCloudStatus('','نسخة مشاركة ثابتة (بيانات مدمجة في الملف).'); return; }
+  if(CLOUD.embedded){ hideLock(); maybeShowDeviceChoice(); document.body.classList.add('localmode'); setCloudStatus('','نسخة مشاركة ثابتة (بيانات مدمجة في الملف).'); return; }
   document.body.classList.add('localmode','readonly'); initDriveSync(); initSnapshotViewer().then(ok=>{ if(!ok) localMode(); }); return;
   let db=null, user=null;
   try{ [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); }catch(e){}
@@ -1272,12 +1394,134 @@ function toast(msg, isErr){
   setTimeout(()=>el.remove(), 3800);
 }
 
+
+/* ===== Device choice + mobile shape 1 =====
+   Presentation only: mobile cards and the laptop table are rendered from the
+   same statements array in renderDashboard(), fed by the existing snapshot
+   updater / viewer poll. There is no separate mobile data source. */
+let DEVICE_MODE = null;
+function escHtml(v){
+  return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function maybeShowDeviceChoice(){
+  if(DEVICE_MODE) return;
+  const el = document.getElementById('deviceChoice');
+  if(!el || el.style.display==='flex') return;
+  el.style.display = 'flex';
+  setTimeout(()=>{ const b=document.getElementById('chooseMobileBtn'); if(b) b.focus(); }, 50);
+}
+function syncDeviceSwitch(){
+  const mobileBtn = document.getElementById('deviceMobileBtn');
+  const laptopBtn = document.getElementById('deviceLaptopBtn');
+  if(mobileBtn){ mobileBtn.classList.toggle('active', DEVICE_MODE==='mobile'); mobileBtn.setAttribute('aria-pressed', DEVICE_MODE==='mobile'?'true':'false'); }
+  if(laptopBtn){ laptopBtn.classList.toggle('active', DEVICE_MODE==='laptop'); laptopBtn.setAttribute('aria-pressed', DEVICE_MODE==='laptop'?'true':'false'); }
+  const themeBtn = document.getElementById('mobileThemeBtn');
+  if(themeBtn) themeBtn.textContent = document.body.classList.contains('dark') ? 'فاتح' : 'ليلي نيون';
+}
+function setDeviceMode(mode){
+  if(mode!=='mobile' && mode!=='laptop') return;
+  DEVICE_MODE = mode;
+  document.body.classList.add('device-chosen');
+  document.body.classList.toggle('device-mobile', mode==='mobile');
+  document.body.classList.toggle('device-laptop', mode==='laptop');
+  const choice = document.getElementById('deviceChoice');
+  if(choice) choice.style.display = 'none';
+  syncDeviceSwitch();
+  if(mode==='mobile'){
+    navigateTo('dashboard');
+  }else{
+    refreshActivePage();
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function mobileVendorStatus(s){
+  if((DB.vendorMeta[s.code]||{}).suspended) return {key:'suspended', label:'موقوف'};
+  return design3Status(s);
+}
+function renderMobileDashboard(statements, filtered, totalCloseEgp){
+  const totalsEl = document.getElementById('mobileTotals');
+  const cardsEl = document.getElementById('mobileCards');
+  const countEl = document.getElementById('mobileVendorCount');
+  const searchEl = document.getElementById('mobileSearch');
+  if(!totalsEl || !cardsEl) return;
+  if(searchEl && document.activeElement!==searchEl){
+    const q = tState('dash-table').query || '';
+    if(searchEl.value!==q) searchEl.value = q;
+  }
+  totalsEl.innerHTML = `
+    <div class="mobile-total"><div class="ic" aria-hidden="true">👥</div><div class="lbl">إجمالي الموردين</div><div class="val">${statements.length}</div><div class="unit">مورد مسجل</div></div>
+    <div class="mobile-total"><div class="ic" aria-hidden="true">▦</div><div class="lbl">إجمالي الرصيد</div><div class="val">${fmtNum(totalCloseEgp,0)}</div><div class="unit">جنيه مصري</div></div>`;
+  if(countEl) countEl.textContent = filtered.length===statements.length ? `${statements.length} مورد` : `${filtered.length} من ${statements.length} مورد`;
+  if(!statements.length){
+    cardsEl.innerHTML = '<div class="mobile-empty">لا توجد بيانات بعد.</div>';
+    return;
+  }
+  if(!filtered.length){
+    cardsEl.innerHTML = '<div class="mobile-empty">لا توجد نتائج مطابقة للبحث.</div>';
+    return;
+  }
+  cardsEl.innerHTML = filtered.map(s=>{
+    const st = mobileVendorStatus(s);
+    const initial = (s.name||s.code||'؟').trim().charAt(0) || '؟';
+    const nativeLine = s.currency && s.currency!=='EGP'
+      ? `<div class="mobile-native-line">الرصيد بعملة المورد: ${fmtNum(s.closeNative)} ${escHtml(s.currency)}</div>` : '';
+    return `<article class="mobile-vendor-card">
+      <div class="mobile-vendor-top">
+        <div class="mobile-avatar" aria-hidden="true">${escHtml(initial)}</div>
+        <div class="mobile-vendor-name">${escHtml(s.name)}<div class="mobile-vendor-code">كود ${escHtml(s.code)} • ${escHtml(s.currency||'EGP')}</div></div>
+      </div>
+      <div class="mobile-vendor-nums">
+        <div><span>الرصيد</span><b>${fmtNum(s.closeEgp,0)}</b></div>
+        <div><span>المشتريات</span><b>${fmtNum(s.totalCreditEgp,0)}</b></div>
+        <div><span>المدفوعات</span><b>${fmtNum(s.totalDebitEgp,0)}</b></div>
+      </div>
+      ${nativeLine}
+      <div class="mobile-vendor-foot">
+        <span class="mobile-status ${st.key}">الحالة: ${escHtml(st.label)}</span>
+        <button type="button" class="mobile-open-btn" data-mobile-code="${escHtml(s.code)}">فتح كشف الحساب</button>
+      </div>
+    </article>`;
+  }).join('');
+  cardsEl.querySelectorAll('[data-mobile-code]').forEach(btn=>{
+    btn.addEventListener('click', ()=>goToStatement(btn.dataset.mobileCode));
+  });
+}
+(function bindDeviceChoice(){
+  const byId = id=>document.getElementById(id);
+  const chooseMobile = byId('chooseMobileBtn'), chooseLaptop = byId('chooseLaptopBtn');
+  const mobileBtn = byId('deviceMobileBtn'), laptopBtn = byId('deviceLaptopBtn');
+  if(chooseMobile) chooseMobile.addEventListener('click', ()=>setDeviceMode('mobile'));
+  if(chooseLaptop) chooseLaptop.addEventListener('click', ()=>setDeviceMode('laptop'));
+  if(mobileBtn) mobileBtn.addEventListener('click', ()=>setDeviceMode('mobile'));
+  if(laptopBtn) laptopBtn.addEventListener('click', ()=>setDeviceMode('laptop'));
+  const mobileSearch = byId('mobileSearch');
+  if(mobileSearch) mobileSearch.addEventListener('input', ()=>{
+    tState('dash-table').query = mobileSearch.value;
+    const global = byId('globalSearch');
+    if(global) global.value = mobileSearch.value;
+    renderDashboard();
+  });
+  const mobileTheme = byId('mobileThemeBtn');
+  if(mobileTheme) mobileTheme.addEventListener('click', ()=>{
+    const target = document.body.classList.contains('dark') ? byId('themeLightBtn') : byId('themeDarkBtn');
+    if(target) target.click();
+    setTimeout(syncDeviceSwitch, 0);
+  });
+  const bottomNav = byId('mobileBottomNav');
+  if(bottomNav) bottomNav.addEventListener('click', e=>{
+    const btn = e.target.closest('button[data-mobile-page]');
+    if(btn) navigateTo(btn.dataset.mobilePage);
+  });
+  syncDeviceSwitch();
+})();
+
 /* =========================================================================
    NAVIGATION
 ========================================================================= */
 function navigateTo(pageName){
   document.querySelectorAll('#navlist button').forEach(b=>b.classList.toggle('active', b.dataset.page===pageName));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+pageName));
+  document.querySelectorAll('#mobileBottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.mobilePage===pageName));
   renderPage(pageName);
 }
 document.getElementById('navlist').addEventListener('click', (e)=>{
@@ -1626,7 +1870,7 @@ async function publishEncryptedSnapshot(){ if(!CLOUD.canWrite||!DRIVE.accessToke
 async function driveSaveSharedState(){ if(!CLOUD.canWrite||!DRIVE.accessToken) return true; if(CLOUD.key&&CLOUD.salt) return publishEncryptedSnapshot(); if(CLOUD.state&&CLOUD.state.ct){ toast('افتح الأداة بالباسوورد الأول قبل الحفظ عشان قيود المحاكاة ما تضيعش',true); return false; } try{ const payload={version:1,emergencyWiped:!!DRIVE.emergencyWiped,vendorMeta:DB.vendorMeta,simulatedEntries:DB.simulatedEntries,lastImport:DB.lastImport,updatedAt:new Date().toISOString(),updatedBy:DRIVE.userEmail}; return await driveSaveStateBody(JSON.stringify(payload)); }catch(e){ console.error(e); toast('تعذر حفظ حالة الأداة على Drive: '+driveErrorText(e),true); return false; } }
 let VIEWER_TIMER=null;
 async function refreshSnapshotViewer(){ if(!DRIVE_STATE_FILE_ID||!GOOGLE_API_KEY||!CLOUD.key) return; try{ const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?alt=media&key='+encodeURIComponent(GOOGLE_API_KEY), {cache:'no-store'}); if(!res.ok) return; const st=await res.json(); if(st.emergencyWiped){ CLOUD.state=st; DB={transactions:[],vendorMeta:{},simulatedEntries:{},lastImport:null}; refreshActivePage(); await showLock('wait',{msg:'تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك النشر.'}); return; } if(!st.ct) return; if(CLOUD.state && st.updatedAt===CLOUD.state.updatedAt) return; try{ await decryptSnapshot(st,CLOUD.key); CLOUD.salt=st.enc.salt; refreshActivePage(); }catch(e){ if(e&&e.badkey){ forgetKey(); CLOUD.key=null; CLOUD.state=st; const ok=await showLock('unlock'); if(ok) enterViewerMode(); } } }catch(e){ console.warn('تعذر تحديث النسخة المشفرة',e); } }
-function enterViewerMode(){ CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); hideLock(); setCloudStatus('good','عرض بالباسوورد — البيانات لا يمكن حذفها أو تعديلها من هنا.'); refreshActivePage(); if(!VIEWER_TIMER){ VIEWER_TIMER=setInterval(()=>{ if(document.visibilityState==='visible') refreshSnapshotViewer(); },VIEWER_POLL_MS); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') refreshSnapshotViewer(); }); } }
+function enterViewerMode(){ CLOUD.canWrite=false; document.body.classList.add('localmode','readonly'); hideLock(); maybeShowDeviceChoice(); setCloudStatus('good','عرض بالباسوورد — البيانات لا يمكن حذفها أو تعديلها من هنا.'); refreshActivePage(); if(!VIEWER_TIMER){ VIEWER_TIMER=setInterval(()=>{ if(document.visibilityState==='visible') refreshSnapshotViewer(); },VIEWER_POLL_MS); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') refreshSnapshotViewer(); }); } }
 async function initSnapshotViewer(){ if(!DRIVE_STATE_FILE_ID||!GOOGLE_API_KEY) return false; try{ const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(DRIVE_STATE_FILE_ID)+'?alt=media&key='+encodeURIComponent(GOOGLE_API_KEY), {cache:'no-store'}); if(!res.ok) throw new Error('HTTP '+res.status); const st=await res.json(); CLOUD.state=st; DRIVE.stateFileId=DRIVE_STATE_FILE_ID; if(st.emergencyWiped){ await showLock('wait',{msg:'تم تفعيل مسح الطوارئ — العرض متوقف حتى يعيد المالك النشر.'}); return true; } if(!st.ct) return false; const remembered=await recallKey(st.enc.salt); if(remembered){ try{ await decryptSnapshot(st,remembered); CLOUD.key=remembered; CLOUD.salt=st.enc.salt; CLOUD.ready=true; enterViewerMode(); return true; }catch(e){ forgetKey(); } } const ok=await showLock('unlock'); if(ok) enterViewerMode(); return true; }catch(e){ console.warn('تعذر تحميل النسخة المشفرة',e); return false; } }
 async function driveCheck(manual){ if(!DRIVE.accessToken||DRIVE.busy) return; DRIVE.busy=true; const btn=document.getElementById('btnDriveSync'); if(btn) btn.disabled=true; setDriveUi('','جارٍ فحص الشيت على الدرايف...'); try{ const mres=await driveApi('/drive/v3/files/'+encodeURIComponent(DRIVE_FILE_ID)+'?fields=id,name,mimeType,modifiedTime,createdTime,trashed,capabilities(canEdit,canDownload)'); const f=await mres.json(); DRIVE.lastCheck=new Date(); DRIVE.lastFile=f; if(f.trashed){ setDriveUi('bad',`شيت "${DRIVE_FILE_NAME}" اتنقل لسلة المهملات على الدرايف.`); return; } const isEditor=OWNER_EMAILS.includes(DRIVE.userEmail)||!!(f.capabilities&&f.capabilities.canEdit); setEditorMode(isEditor); const stateOk=await driveLoadSharedState(); if(!stateOk && !(manual&&isEditor)) return; if(manual&&isEditor) DRIVE.emergencyWiped=false; const stamp=driveStamp(f); if(DB.lastImport&&DB.lastImport.driveStamp===stamp&&DB.transactions.length){ setDriveUi('ok','البيانات محدّثة — مفيش تحديث جديد على الشيت من آخر استيراد.'); if(manual) toast('الشيت ماتحدّثش من آخر استيراد'); return; } setDriveUi('','الشيت اتحدّث على الدرايف — جارٍ التنزيل والاستيراد...'); const native=/google-apps\.spreadsheet/.test(f.mimeType||''); const dres=await driveApi(native?'/drive/v3/files/'+encodeURIComponent(f.id)+'/export?mimeType='+encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'):'/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media'); const buf=await dres.arrayBuffer(); const ok=await importWorkbookData(new Uint8Array(buf),{fileName:f.name||DRIVE_FILE_NAME,drive:{id:f.id,stamp}}); if(ok){ await driveLoadSharedState(); refreshActivePage(); setDriveUi('ok','تم الاستيراد تلقائيًا من Google Drive.'); if(manual) toast('تم التحديث من Google Drive'); } }catch(e){ console.error(e); setDriveUi('bad',driveErrorText(e)); if(manual) toast(driveErrorText(e),true); }finally{ DRIVE.busy=false; if(btn) btn.disabled=false; } }
 function googleOauthReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
@@ -1657,7 +1901,7 @@ async function ensureGoogleTokenClient(){
   setDriveUi('','جارٍ تحميل مكتبة تسجيل دخول Google...');
   const loaded = await loadGoogleIdentityServices();
   if(!loaded){ if(btn) btn.disabled=false; setDriveUi('bad','مكتبة تسجيل دخول Google لم تُحمّل بعد — دوس الزر للمحاولة تاني أو حدّث الصفحة.'); return false; }
-  DRIVE.tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GOOGLE_SCOPES,callback:async(resp)=>{ if(resp&&resp.access_token){ DRIVE.accessToken=resp.access_token; await driveFetchUser(); setEditorMode(OWNER_EMAILS.includes(DRIVE.userEmail)); driveCheck(false); } else { setDriveUi('bad','تسجيل دخول Google لم يكتمل.'); } }});
+  DRIVE.tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GOOGLE_SCOPES,callback:async(resp)=>{ if(resp&&resp.access_token){ DRIVE.accessToken=resp.access_token; await driveFetchUser(); setEditorMode(OWNER_EMAILS.includes(DRIVE.userEmail)); maybeShowDeviceChoice(); driveCheck(false); } else { setDriveUi('bad','تسجيل دخول Google لم يكتمل.'); } }});
   if(btn) btn.disabled=false;
   if(DRIVE.timer) clearInterval(DRIVE.timer);
   DRIVE.timer=setInterval(()=>{ if(document.visibilityState==='visible'&&DRIVE.accessToken) driveCheck(false); },DRIVE_POLL_MS);
@@ -2087,7 +2331,7 @@ function renderDashboard(){
   const hasData = DB.transactions.length>0;
   document.getElementById('dash-empty').style.display = hasData? 'none':'block';
   document.getElementById('dash-content').style.display = hasData? 'block':'none';
-  if(!hasData) return;
+  if(!hasData){ renderMobileDashboard([], [], 0); return; }
 
   const codes = allVendorCodes().filter(c=>vendorRows(c).length>0);
   const statements = codes.map(c=>buildStatement(c,null,null));
@@ -2117,6 +2361,7 @@ function renderDashboard(){
     sorters, defaultKey:'closeEgp'
   });
   if(!tState(id).sortKey) tState(id).sortDir = -1; // default: biggest balances first
+  renderMobileDashboard(statements, filtered, totalCloseEgp);
 
   let html = `<div class="table-toolbar">${searchBoxHtml(id,'بحث بالكود أو الاسم...')}</div>
     <div class="tablewrap"><table><thead><tr>
@@ -2983,6 +3228,6 @@ try{ if(localStorage.getItem('vendorStatements_hideInstallTip')==='1') document.
 document.getElementById('navlist').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); });
 
 </script>
-<script>(function(){const key='vendorStatements_theme';const btn=document.getElementById('themeToggle');const lightBtn=document.getElementById('themeLightBtn');const darkBtn=document.getElementById('themeDarkBtn');function apply(t){document.body.classList.toggle('dark',t==='dark');if(btn)btn.textContent=t==='dark'?'☀️ فاتح':'🌙 ليلي نيون';if(lightBtn){lightBtn.classList.toggle('active',t!=='dark');lightBtn.setAttribute('aria-pressed',t!=='dark'?'true':'false');}if(darkBtn){darkBtn.classList.toggle('active',t==='dark');darkBtn.setAttribute('aria-pressed',t==='dark'?'true':'false');}if(typeof renderDashboard==='function'&&document.querySelector('#page-dashboard.active'))renderDashboard();}function choose(t){apply(t);try{localStorage.setItem(key,t)}catch(e){}}try{apply(localStorage.getItem(key)||'light')}catch(e){apply('light')}if(btn)btn.addEventListener('click',function(){choose(document.body.classList.contains('dark')?'light':'dark')});if(lightBtn)lightBtn.addEventListener('click',function(){choose('light')});if(darkBtn)darkBtn.addEventListener('click',function(){choose('dark')});})();</script>
+<script>(function(){const key='vendorStatements_theme';const btn=document.getElementById('themeToggle');const lightBtn=document.getElementById('themeLightBtn');const darkBtn=document.getElementById('themeDarkBtn');function apply(t){document.body.classList.toggle('dark',t==='dark');if(btn)btn.textContent=t==='dark'?'☀️ فاتح':'🌙 ليلي نيون';if(lightBtn){lightBtn.classList.toggle('active',t!=='dark');lightBtn.setAttribute('aria-pressed',t!=='dark'?'true':'false');}if(darkBtn){darkBtn.classList.toggle('active',t==='dark');darkBtn.setAttribute('aria-pressed',t==='dark'?'true':'false');}if(typeof syncDeviceSwitch==='function')syncDeviceSwitch();if(typeof renderDashboard==='function'&&document.querySelector('#page-dashboard.active'))renderDashboard();}function choose(t){apply(t);try{localStorage.setItem(key,t)}catch(e){}}try{apply(localStorage.getItem(key)||'light')}catch(e){apply('light')}if(btn)btn.addEventListener('click',function(){choose(document.body.classList.contains('dark')?'light':'dark')});if(lightBtn)lightBtn.addEventListener('click',function(){choose('light')});if(darkBtn)darkBtn.addEventListener('click',function(){choose('dark')});})();</script>
 </body>
 </html>
